@@ -113,7 +113,10 @@ LINEPANELS = [("SO32", "SO 3(2)-2(1)"), ("CS21", "CS 2-1")]
 
 #: Font sizes.  The panels are small, so the few bits of text on them are set
 #: large enough to survive a two-column reduction.
-FS_LABEL, FS_TICK, FS_AXIS = 16, 12, 17
+# The wide panel figures are printed at well under half their 15-16" width,
+# so the tick and axis fonts have to be set large here to come out at roughly
+# the size of the surrounding caption text on the page.
+FS_LABEL, FS_TICK, FS_AXIS = 16, 20, 26
 
 #: Galactic centre distance, for the physical scale bar.  Matches the value
 #: used in ``kinematics.py``.
@@ -196,11 +199,12 @@ def show(ax, data, wcs, label, size, norm_kw=None, rgb=False):
     ax.set_aspect("equal")
     ax.grid(False)          # the project style turns a grid on; not on images
     if label:
-        # white with a black outline, so the label reads on either end of the
-        # grey-to-heat scale
+        # black on a mostly opaque white box: an outlined white label washed
+        # out over the bright end of the grey-to-heat scale
         ax.text(0.96, 0.94, label, transform=ax.transAxes, ha="right",
-                va="top", color="w", fontsize=FS_LABEL, zorder=7,
-                path_effects=[withStroke(linewidth=2.5, foreground="k")])
+                va="top", color="k", fontsize=FS_LABEL, zorder=7,
+                bbox=dict(facecolor="white", alpha=0.75, edgecolor="none",
+                          boxstyle="square,pad=0.2"))
     crosshair(ax)
     return im
 
@@ -244,7 +248,7 @@ def scalebar(ax, au=SCALEBAR_AU, colour="w"):
     ax.plot([x, x - length * np.sign(xlim[1] - xlim[0])], [y, y], color=colour,
             lw=2.6, solid_capstyle="butt", zorder=7, path_effects=stroke)
     ax.text(x - 0.5 * length * np.sign(xlim[1] - xlim[0]),
-            y + 0.03 * (ylim[1] - ylim[0]), "%.0f AU" % au, color=colour,
+            y + 0.03 * (ylim[1] - ylim[0]), "%.0f au" % au, color=colour,
             ha="center", va="bottom", fontsize=FS_LABEL - 2, zorder=7,
             path_effects=stroke)
 
@@ -349,12 +353,14 @@ def main():
     show(ax_rgb, rgb, w212, "", size, rgb=True)
     # name the two channels in their own colours, so the composite reads
     # without the caption: red is the 4.8 um band, blue the 2.12 um one
-    for k, (text, colour) in enumerate([("4.8 $\\mu$m", "#ff8a3d"),
-                                        ("2.12 $\\mu$m", "#6fb7ff")]):
-        ax_rgb.text(0.96, 0.94 - 0.105 * k, text, transform=ax_rgb.transAxes,
+    # darker than the channels themselves, since they now sit on a white box
+    for k, (text, colour) in enumerate([("4.8 $\\mu$m", "#c2500a"),
+                                        ("2.12 $\\mu$m", "#1f5bff")]):
+        ax_rgb.text(0.96, 0.94 - 0.115 * k, text, transform=ax_rgb.transAxes,
                     ha="right", va="top", color=colour, fontsize=FS_LABEL,
                     zorder=7,
-                    path_effects=[withStroke(linewidth=2.5, foreground="k")])
+                    bbox=dict(facecolor="white", alpha=0.75, edgecolor="none",
+                              boxstyle="square,pad=0.2"))
     nfin = np.isfinite(d480r).sum()
     print("   RGB on the F212N grid, %d of %d reprojected pixels finite; "
           "cut %.1f to %.0f MJy/sr" % (nfin, d480r.size, args.jwst_vmin,
