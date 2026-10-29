@@ -188,3 +188,21 @@ three continuum points per pixel and compares the two.
 
 Outputs land in `work/cs_analysis/` (27 maps, `summary.txt`, `cs_regions.ecsv`)
 and `png_figures/CS_rotation_diagram_*`.
+
+## Dust composition
+
+`dust_opacity.py` computes absorption opacity per gram of dust from optical
+constants: optool's `lnk_data` tables (amorphous carbon Zubko+96 and
+Preibisch+93, astrosilicate, pyroxene Mg70) and Draine's graphite dielectric
+functions (1/3-2/3 rule for the two axes). Grains are MRN a^-3.5,
+0.005-0.25 um, as Mie spheres, DHS (hollow spheres, f_max = 0.8) or CDE in the
+small-particle limit, plus a Mie-sphere "grown" distribution to 1 mm. n and k
+are extrapolated as power laws past the end of each table. optool itself is
+not built; the code here only reads its data files.
+
+`carbon_dust_sed.py` fits the MUBLO continuum with each opacity and with
+external carbon/silicate mixtures (carbon mass fraction f_C, one T_d):
+optically thin integrated fits of the total (1") and long-baseline core
+SEDs, and per-pixel Sigma_dust, T_d fits with tau carried on the matched
+images, summed over r < 1". Outputs land in `work/dust_sed/carbon/` and
+`png_figures/MUBLO_dust_carbon_vs_silicate.*`.
