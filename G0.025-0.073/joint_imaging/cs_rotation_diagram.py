@@ -76,6 +76,13 @@ SIGMA_GUESS = 67.0            # sigma, NOT FWHM.  The table note in
                                # quotes FWHM ~ 160 km/s, and per-pixel fits here
                                # return sigma = 55-68 km/s).  Using 160 as sigma
                                # made every matched-filter template 2.4x too wide.
+SIG_MIN = 5.0                  # lower bound on the fitted sigma (km/s), half a 10 km/s channel;
+                               # --sigma-min.  It was 20 km/s, on which 40 of the 68 SO 8-7 pixels sat.
+LTE_SIG_MIN = 21.0             # per-pixel fits narrower than this are left out of the LTE fit
+                               # (--lte-sigma-min).  21 km/s reproduces the LTE results of the
+                               # 20 km/s bound; lowering it admits the narrow SO 8-7 and CS 7-6
+                               # fits at r < 0.3" (T_ex 11.6 -> 11.4 K, N(CS) -7% for 5 km/s).
+SIG_MAX = 500.0
 
 # Dust opacity: Ossenkopf & Henning (1994) thin ice mantles, already divided by
 # a gas-to-dust ratio of 100, so it multiplies the total gas column.
@@ -173,8 +180,8 @@ def fit_line_cube(name, snr_threshold):
 
             amp0 = max(w / (SIGMA_GUESS * np.sqrt(2 * np.pi)), 3 * rms[j, i])
             p0 = [amp0, VSYS, SIGMA_GUESS, base0]
-            bounds = ([0.0, -250.0, 20.0, base0 - 10 * rms[j, i]],
-                      [np.inf, 350.0, 500.0, base0 + 10 * rms[j, i]])
+            bounds = ([0.0, -250.0, SIG_MIN, base0 - 10 * rms[j, i]],
+                      [np.inf, 350.0, SIG_MAX, base0 + 10 * rms[j, i]])
             try:
                 popt, pcov = curve_fit(gaussian_plus_baseline, vel, spec, p0=p0,
                                        sigma=np.full(vel.size, rms[j, i]),
@@ -682,9 +689,10 @@ def multispecies_lte(fitmaps, species=("CS", "SO", "SO2", "34SO"), min_lines=3):
                 if not np.all(np.isfinite([w, ew, sig])) or w <= 0 or ew <= 0:
                     continue
                 # A width railed against a fit bound makes W = A sigma sqrt(2pi)
-                # unreliable, not merely the width: 57% of the SO 8-7 fits rail
-                # at the 20 km/s lower bound.  Drop those pixels for that line.
-                if sig <= 21.0 or sig >= 479.0:
+                # unreliable, not merely the width: with a 20 km/s lower bound
+                # 57% of the SO 8-7 fits rail there.  Drop those pixels for that line,
+                # and those narrower than LTE_SIG_MIN (see its definition).
+                if sig <= max(SIG_MIN * 1.05, LTE_SIG_MIN) or sig >= SIG_MAX * 0.958:
                     continue
                 c = cont[key]
                 tc = float(c[j, i]) if c is not None and np.isfinite(c[j, i]) else 0.0
@@ -851,10 +859,25 @@ def write_map(name, data, hdr, bunit, comment=""):
 
 
 def main():
+    global SIG_MIN, LTE_SIG_MIN, OUTDIR, FIGDIR
     ap = argparse.ArgumentParser()
     ap.add_argument("--snr", type=float, default=5.0,
                     help="matched-filter S/N required to fit a pixel")
+    ap.add_argument("--sigma-min", type=float, default=SIG_MIN,
+                    help="lower bound on the fitted Gaussian sigma, km/s (default %(default)s)")
+    ap.add_argument("--lte-sigma-min", type=float, default=LTE_SIG_MIN,
+                    help="per-pixel fits narrower than this (km/s) are left out of the LTE fit "
+                         "(default %(default)s)")
+    ap.add_argument("--outdir", default=None,
+                    help="write maps, tables and figures here instead of work/cs_analysis "
+                         "and png_figures (for comparison runs)")
     args = ap.parse_args()
+    SIG_MIN = args.sigma_min
+    LTE_SIG_MIN = args.lte_sigma_min
+    if args.outdir:
+        OUTDIR = FIGDIR = os.path.abspath(args.outdir)
+    print("sigma bounds %.1f-%.0f km/s, LTE uses sigma > %.1f km/s; output to %s"
+          % (SIG_MIN, SIG_MAX, LTE_SIG_MIN, OUTDIR))
 
     os.makedirs(OUTDIR, exist_ok=True)
     os.makedirs(FIGDIR, exist_ok=True)
