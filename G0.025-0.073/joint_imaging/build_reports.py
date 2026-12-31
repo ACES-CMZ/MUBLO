@@ -952,10 +952,11 @@ Four compact-binary origins (WD + WD as R CrB stars or mass-transferring pairs, 
 
 * **Mass.** The dust alone is 0.01&ndash;0.6 M<sub>&odot;</sub> for carbon and OH94 opacities (more for silicates) ; 0.28 M<sub>&odot;</sub> for OH94 at 15 K. With gas-to-dust &ge; 1 the ejecta exceed ~0.02 M<sub>&odot;</sub>, and more likely 0.3&ndash;3 M<sub>&odot;</sub>.
 * **Speed.** Material launched from a white dwarf or neutron star leaves at ~10<sup>3</sup>&ndash;10<sup>4</sup> km/s. The MUBLO gas moves at &lt; 200 km/s, with a slow core of a few km/s.
-  Slowing 1000 km/s ejecta to ~100 km/s needs swept-up mass about ten times the ejecta mass (momentum conservation; ambient n(H<sub>2</sub>) &asymp; 10<sup>4</sup>&ndash;10<sup>6</sup> cm<sup>&minus;3</sup> within 3200 au for 10<sup>&minus;3</sup>&ndash;10<sup>&minus;1</sup> M<sub>&odot;</sub> of ejecta; hypothesis_advocates/wd_merger), and swept-up Galactic Centre gas is hydrogen-rich. That conflicts with test 3.
+  Slowing 1000 km/s ejecta to ~100 km/s needs swept-up mass about nine times the ejecta mass (momentum conservation). The surrounding gas has a mean density of only @N0@&ndash;@N1@ cm<sup>&minus;3</sup> (section 14a), so the MUBLO has swept up @M0@&ndash;@M1@ M<sub>&odot;</sub>. That could slow at most @E1@ M<sub>&odot;</sub> of ejecta this much, and the total would then be below the 0.28 M<sub>&odot;</sub> of dust.
+  Slowing the @J0@&ndash;@J1@ M<sub>&odot;</sub> of ejecta inferred for gas-to-dust 1&ndash;10 needs @R0@&ndash;@R1@ cm<sup>&minus;3</sup> over the whole swept volume, @O0@&ndash;@O1@ times the mean, so the MUBLO would have to lie inside a dense core. Swept-up Galactic Centre gas is also hydrogen-rich, which conflicts with test 3.
   A slow, massive outflow points instead to launch from an extended envelope: v<sub>esc</sub> = 100 km/s at ~40 R<sub>&odot;</sub> (0.2 au) for 1 M<sub>&odot;</sub>, 0.25 au for 1.4 M<sub>&odot;</sub> and 1.8 au for 10 M<sub>&odot;</sub>.
 * **Energy.** The MUBLO's kinetic energy is only 3&times;10<sup>45</sup>&ndash;3&times;10<sup>47</sup> erg (0.3&ndash;3 M<sub>&odot;</sub> at 30&ndash;100 km/s).
-  A WD + NS or WD + BH merger releases ~10<sup>49</sup>&ndash;10<sup>51</sup> erg (approx.). If even 1% of that went into the outflow, slowing it to 100 km/s would need 1&ndash;100 M<sub>&odot;</sub> of swept-up gas, hydrogen-rich and far more than the 0.3&ndash;3 M<sub>&odot;</sub> observed.
+  A WD + NS or WD + BH merger releases ~10<sup>49</sup>&ndash;10<sup>51</sup> erg (approx.). If even 1% of that went into the outflow, slowing it to 100 km/s would need 1&ndash;100 M<sub>&odot;</sub> of swept-up gas, that is n(H<sub>2</sub>) = @Q0@&ndash;@Q1@ cm<sup>&minus;3</sup>, @P0@&ndash;@P1@ times the mean density of the surrounding gas. That gas is hydrogen-rich, and over most of this range exceeds the 0.3&ndash;3 M<sub>&odot;</sub> observed.
   A 10<sup>50</sup> erg blast in 10<sup>4</sup>&ndash;10<sup>5</sup> cm<sup>&minus;3</sup> gas would by now be a 7&ndash;14&Prime; (60 000&ndash;120 000 au) remnant, not a 0.5&Prime; source.
   The energy could escape only if almost all of it left in a narrow jet or as radiation, with the slow material a separate, pre-existing envelope.
 
@@ -974,12 +975,23 @@ Cell shading: red = fails the test, yellow = marginal, conditional or not decide
 
 * The tests that do the most work are the mass and the slow speed, then the low bolometric luminosity (test 1), which excludes any source above a few L<sub>&odot;</sub> but not a cooling neutron star or white dwarf.
 * The H-free composition favours white-dwarf material (the R CrB and WD-merger families), but those eject 10&ndash;100 times too little mass, far too fast, and leave luminous remnants.
-* **Neutron-star and black-hole mergers are excluded as the source of the observed material by speed and energy together**: their ejecta leave at thousands of km/s with 10<sup>3</sup>&ndash;10<sup>5</sup> times the MUBLO's kinetic energy, and slowing them needs a hydrogen-rich swept-up mass 10&ndash;1000 times larger than observed.
+* **Neutron-star and black-hole mergers are excluded as the source of the observed material by speed and energy together**: their ejecta leave at thousands of km/s with 10<sup>3</sup>&ndash;10<sup>5</sup> times the MUBLO's kinetic energy, and slowing them needs a hydrogen-rich swept-up mass of 1&ndash;100 M<sub>&odot;</sub> from gas @P0@&ndash;@P1@ times denser than the mean of the surrounding cloud (section 14a).
   A dark BH remnant is not by itself excluded. The escape is a compact object that plunged into a pre-existing hydrogen-poor envelope (a stripped helium star, for example), with the slow material being that envelope and the merger energy leaving in a jet. That scenario is not modelled here.
 * The slow, massive, one-sided ejecta and a faint remnant point toward ejection from an extended, hydrogen-poor envelope whose source has since faded.
   A candidate is a stripped or hydrogen-poor giant ejecting its envelope in a binary interaction (the L2 burst model of section 9). It is not demonstrated.
 * Test 1 would tighten to &lt; 0.1&ndash;0.3 L<sub>&odot;</sub> if dust at 15&ndash;20 K were shown at r &lt; 100 au. That needs Band 7&ndash;9 at baselines a few times longer than the present data. The present compact-source colour (about 20 K) points the other way: if anything, the centre is mildly heated.
 """))
+    A = mean_density()
+    j0, j1 = A["need"]["gas-to-dust 1"]["mass"], A["need"]["gas-to-dust 10"]["mass"]
+    for k, v in {"N0": sci(A["n"]), "N1": sci(A["aces"][1]), "M0": "%.3f" % A["msw"][0], "M1": "%.2f" % A["msw"][1],
+                 "E1": "%.3f" % (A["msw"][1] / 9), "J0": "%.1f" % j0, "J1": "%.1f" % j1,
+                 "R0": sci(9 * j0 / A["mpn"]), "R1": sci(9 * j1 / A["mpn"]),
+                 "O0": sci0(9 * j0 / A["mpn"] / A["n"]), "O1": sci0(9 * j1 / A["mpn"] / A["n"]),
+                 "Q0": sci(1 / A["mpn"]), "Q1": sci(100 / A["mpn"]),
+                 "P0": sci0(1 / A["mpn"] / A["n"]), "P1": sci0(100 / A["mpn"] / A["n"])}.items():
+        if "@%s@" % k not in out:
+            raise ValueError("section 10 no longer uses @%s@" % k)
+        out = out.replace("@%s@" % k, v)
     return out + failed_sn_section(mdust)
 
 #: failed-supernova inputs of section 10a.  Literature values are approximate.
@@ -2415,8 +2427,29 @@ def hcn_wing():
                 n12=h["11.584"]["n_lim"], n20=h["20.0"]["n_lim"], m12=h["11.584"]["M_lim"], m20=h["20.0"]["M_lim"])
 
 
+def mean_density():
+    """Mean density of the surrounding gas and the density needed to sweep up M_ej (ambient_mean_density.py)."""
+    d = json.load(open(os.path.join(config.WORKROOT, "swept_up", "mean_density.json")))
+    mpn = json.load(open(os.path.join(config.WORKROOT, "swept_up", "limits.json")))["swept_mass_per_n"]
+    ref = d["reference_density"]
+    aces = sorted(v for k, v in ref.items() if k.startswith("ACES"))
+    n0, out = ref["Herschel, R_u"], dict(d=d, mpn=mpn)
+    out.update(n=n0, ppmap=ref["PPMAP, R_u"], aces=aces, msw=[mpn * n0, mpn * aces[1]],
+               need={k: d["required"]["%s|%.0f" % (k, d["r_out_au"])] for k in d["mej"]})
+    out["hcn"] = d["hcn"]["cases"]["CS 2-1 profile (red wing)|20.0|%.1f" % d["hcn"]["tex_amb"]]
+    out["hcn_red"] = d["hcn"]["cases"]["red wing only, nothing added|20.0|%.1f" % d["hcn"]["tex_amb"]]
+    out["rkey"] = "%.0f" % d["r_out_au"]
+    return out
+
+
+def sci0(x):
+    """x to two significant figures as an integer, e.g. 3300."""
+    return "%d" % (float("%.2g" % x))
+
+
 def ambient_section(sh):
-    """Section 14: the density of the surrounding gas from the swept-up-gas limits (swept_up_limits.py)."""
+    """Section 14: density of the surrounding gas from its column (ambient_mean_density.py) and from the swept-up-gas
+    limits (swept_up_limits.py)."""
     d = json.load(open(os.path.join(config.WORKROOT, "swept_up", "limits.json")))
     sp, hw = d["species"], d["hcn_wing"]
     t12, t20 = "11.584", "20.0"
@@ -2445,28 +2478,56 @@ def ambient_section(sh):
     redw = sp["HCN10"]["stats"]["red"]
     fac = rr["0.0-0.7"]["W_hcn"] / rr["0.0-0.7"]["W_cs"]
     n_sio_sh = sp["SiO21"]["by_tex"][t12]["n_lim"] * sp["SiO21"]["x_amb"] / 1e-8
-    out = f"<h2>14. Swept-up gas: the surrounding density is below about {sci(h['by_tex'][t12]['n_lim'])} cm<sup>&minus;3</sup> if that gas kept its molecules; HCN in the red wing lies at the edge of the CS emission</h2>" + md(f"""
-How dense can the surrounding medium be without the expanding material having swept up a detectable amount of it? A uniform medium of density n(H<sub>2</sub>) swept out to R<sub>out</sub> = {d['r_out_au']:.0f} au gives
-M<sub>sw</sub> = {sci(mpn, 2)} M<sub>&odot;</sub> &times; n(H<sub>2</sub>)/cm<sup>&minus;3</sup> (&mu; = 2.8). If that gas keeps the composition of the surrounding cloud, it carries X<sub>amb</sub> M<sub>sw</sub>/(&mu; m<sub>H</sub>) molecules of each species at the MUBLO velocity,
-so the MUBLO's emission in an ambient tracer bounds M<sub>sw</sub> and n(H<sub>2</sub>). This is a property of the gas around the MUBLO, which the dust and the ejecta lines do not measure.
+    A = mean_density()
+    D, rk = A["d"], A["rkey"]
+    asec_pc = 8200.0 / 206264.806
+    clump = D["combined_linear"]["excess"]["mass"]
+    crow = []
+    for k, lab in (("battersby36", "Herschel, 36&Prime;, foreground removed (adopted)"), ("higal44", "Herschel (HiGAL), 44&Prime;, total"),
+                   ("ppmap12", "PPMAP, 12&Prime;, total")):
+        c = D["columns"][k]
+        q = [x for x in c["profile"] if x["r"] == c["radii"]["all"]][0]
+        crow.append([lab, sci(c["n0"]), "all pixels: %.0f&Prime; (%.1f pc)" % (q["r"], q["r"] * asec_pc), sci(q["n_mean"]), sci(q["density"])])
+    for k, lab in (("combined_power", "ACES lines, 3.3&Prime;, power law"), ("combined_linear", "ACES lines, 3.3&Prime;, linear")):
+        c = D[k]["uniformity"]
+        q = [x for x in c["profile"] if x["r"] == c["radii"]["p95"]][0]
+        crow.append([lab, sci(c["n0"]), "95%% of pixels: %.0f&Prime; (%.2f pc)" % (q["r"], q["r"] * asec_pc), sci(q["n_mean"]), sci(q["density"])])
+    orow = []
+    for k, q in A["need"].items():
+        orow.append([k, "%.2g" % q["mass"], sci(q["n"]), "&times;" + sci0(q["n"] / A["n"]),
+                     "&times;%s&ndash;%s" % (sci0(q["n"] / A["aces"][1]), sci0(q["n"] / A["aces"][0])),
+                     "%.1f" % ((1 + clump / q["mass"]) ** (1 / 3))])
+    lf = [D["lines"][k]["fits"]["battersby36"] for k in ("HNCO", "HC3N", "H13CN", "HN13C")]
+    n3 = [D["required"]["%s|3000" % k]["n"] / D["required"]["%s|%s" % (k, rk)]["n"] for k in D["mej"]][0]
+    r60 = D["columns"]["battersby36"]["radii"]["all"]
+    g10 = A["need"]["gas-to-dust 10"]
+    g1 = A["need"]["gas-to-dust 1"]
+    m9 = [9 * g1["mass"], 9 * g10["mass"]]
+    out = f"<h2>14. Surrounding gas: its mean density is {sci(A['n'])}&ndash;{sci(A['aces'][1])} cm<sup>&minus;3</sup>, and sweeping up the ejecta mass would need {sci0(g1['n'] / A['n'])}&ndash;{sci0(A['need']['gas-to-dust 100']['n'] / A['n'])} times the Herschel mean (gas-to-dust 1&ndash;100)</h2>" + md(f"""
+A uniform medium of density n(H<sub>2</sub>) swept out to R<sub>out</sub> = {d['r_out_au']:.0f} au gives M<sub>sw</sub> = {sci(mpn, 2)} M<sub>&odot;</sub> &times; n(H<sub>2</sub>)/cm<sup>&minus;3</sup> (&mu; = 2.8).
+Two measurements bear on n(H<sub>2</sub>): the column density of the surrounding cloud together with the size over which it is uniform (14a), and the ambient molecules that would appear at the MUBLO velocity if the gas had been swept up (14b, 14c).
 """)
-    out += "<h3>14a. Ambient tracers in the line wings: HCN allows at most about 1 M<sub>&odot;</sub> of swept-up gas</h3>" + md(f"""
-* **Ambient abundances.** The ACES columns of section 13 (annulus 10&ndash;50&Prime;, |v &minus; 45| &lt; 60 km/s, thin LTE at 11.6 K; HCN is H<sup>13</sup>CN &times; 25) divided by N(H<sub>2</sub>) = {sci(d['nh2_amb'], 2)} cm<sup>&minus;2</sup>, the median of the HiGAL source-only column map (36&Prime;) in the same annulus.
-  Herschel counts gas at all velocities and ACES only near 45 km/s, so these abundances are probably too low; the density limits scale as 1/X<sub>amb</sub> and are conservative in this respect.
-* **Measurement.** A 0.7&Prime; aperture, which contains the beam-convolved shell (R<sub>out</sub> = {d['r_out_au'] / 8200:.3f}&Prime;, beam 0.25&Prime;), on the 18&Prime; Band 3 cubes of section 13, summed over &minus;140 to &minus;40 and +75 to +230 km/s only.
-  The surrounding cloud fills &minus;60 to +75 km/s with narrow emission and resolved-out negative bowls, which cancel broad emission in a sum over the whole line; that is why the section 13 HCN result is a limit.
-  The noise is the scatter of the same aperture at about {sp['HCN10']['stats']['win']['n_off']} positions 2&ndash;8&Prime; away (1.2&ndash;1.9 times the thermal noise for HCN, SiO and CS).
-* **Window fraction.** A shell moving with the ejecta puts into the windows the same fraction of its emission as CS 2&ndash;1 does, F = {h['f_win_cs']:.2f}. A thin shell with a box profile at V = 60 / 100 / 130 km/s gives {box['60.0']:.2f} / {box['100.0']:.2f} / {box['130.0']:.2f}; at 60 km/s the limits are {h['f_win_cs'] / box['60.0']:.1f} times looser.
-""") + table(["line", "window sum (K km/s arcsec<sup>2</sup>)", "S/N (field)", "X<sub>amb</sub>", "M<sub>sw</sub> limit (M<sub>&odot;</sub>), T<sub>ex</sub> 8 / 11.6 / 20 / 40 K", "n(H<sub>2</sub>) limit (cm<sup>&minus;3</sup>), 11.6 / 20 K"], rows) + md(f"""
-Limits are the measured window sum (if positive) plus 3&sigma;, divided by F.
+    out += "<h3>14a. The column density is uniform over 60&Prime;, which gives a mean density of a few 10<sup>3</sup> cm<sup>&minus;3</sup></h3>" + md(f"""
+**Method.** A column density gives a density once a depth is chosen. Where the column stays within a factor of two of its value at the MUBLO out to a projected radius R<sub>u</sub>, the gas shows no concentration on smaller scales on the sky.
+R<sub>u</sub> is therefore adopted as the smallest scale on which the mass is concentrated along the line of sight, and the mass in the aperture is divided by the volume of the sphere: n(H<sub>2</sub>) = 3 &lang;N&rang;/(4 R<sub>u</sub>).
+""") + table(["column map", "N(H<sub>2</sub>) at the MUBLO (cm<sup>&minus;2</sup>)", "R<sub>u</sub> (column within &times;2)", "&lang;N&rang; inside R<sub>u</sub> (cm<sup>&minus;2</sup>)", "n(H<sub>2</sub>) (cm<sup>&minus;3</sup>)"], crow) + md(f"""
+* **Herschel.** Every pixel within {r60:.0f}&Prime; ({r60 * asec_pc:.1f} pc) is within a factor of two of the MUBLO value; beyond that the two neighbouring clouds exceed it. The mean density is {sci(A['n'])} cm<sup>&minus;3</sup>, or {sci(A['ppmap'])} from PPMAP, which includes foreground and background gas.
+* **ACES lines at 3.3&Prime;.** Integrated intensities of HNCO, HC<sub>3</sub>N, H<sup>13</sup>CN and HN<sup>13</sup>C (12m + 7m + TP) were smoothed to 36&Prime; and regressed against the Herschel column within 12&prime; of the MUBLO (r = {min(f['corr'] for f in lf):.2f}&ndash;{max(f['corr'] for f in lf):.2f}, scatter {min(f['scatter'] for f in lf):.2f}&ndash;{max(f['scatter'] for f in lf):.2f} dex).
+  The relations are power laws with slopes of {min(f['b'] for f in lf):.1f}&ndash;{max(f['b'] for f in lf):.1f}, which compress small-scale contrast. A linear scaling fixed to the 36&Prime; column at the MUBLO conserves mass and keeps the contrast. The two bracket the result: {sci(A['aces'][0])}&ndash;{sci(A['aces'][1])} cm<sup>&minus;3</sup>.
+  HCO<sup>+</sup> traces the column less well (r = {D['lines']['HCO+']['fits']['battersby36']['corr']:.2f}) and is left out. ACES covers H<sup>13</sup>CN but not HCN.
+* **No compact excess.** At 3.3&Prime; the MUBLO lies in a local minimum of the four lines, so the smaller R<sub>u</sub> there reflects brighter gas around it and not gas concentrated on it.
+  One beam on the MUBLO minus the surrounding annulus gives (&minus;{abs(D['combined_linear']['excess']['on']) / 1e22:.1f} &plusmn; {D['combined_linear']['excess']['sigma'] / 1e22:.1f}) &times; 10<sup>22</sup> cm<sup>&minus;2</sup> (linear scaling; the error is the scatter of the same statistic over the inner 60&Prime;). An unresolved clump at the cloud velocities is below {D['combined_power']['excess']['mass']:.0f}&ndash;{clump:.0f} M<sub>&odot;</sub> (3&sigma;).
 
-* **HCN sets the limit: n(H<sub>2</sub>) &lt; {sci(h['by_tex'][t12]['n_lim'])}&ndash;{sci(h['by_tex'][t20]['n_lim'])} cm<sup>&minus;3</sup>** for T<sub>ex</sub> = 11.6&ndash;20 K ({sci(h['by_tex']['8.0']['n_lim'])} at 8 K, {sci(h['by_tex']['40.0']['n_lim'])} at 40 K), that is at most {mlim12:.1f}&ndash;{mlim20:.1f} M<sub>&odot;</sub> of swept-up ambient gas.
-  The HCN limit includes the HCN that is detected in the red window (14b).
-* **HNCO allows {sci(hn['by_tex'][t12]['n_lim'])}&ndash;{sci(hn['by_tex'][t20]['n_lim'])} cm<sup>&minus;3</sup>.** Its ambient abundance is {h['x_amb'] / hn['x_amb']:.0f} times below that of HCN and its line is weaker per molecule, so a non-detection at similar noise allows about {hn['by_tex'][t12]['n_lim'] / h['by_tex'][t12]['n_lim']:.0f} times more gas. SiO, HC<sub>3</sub>N, H<sup>13</sup>CO<sup>+</sup> and HN<sup>13</sup>C allow 10<sup>7</sup> cm<sup>&minus;3</sup> or more.
-* **CS and SO are not swept-up ambient gas.** The CS 2&ndash;1 window emission would need {m_cs:.0f} M<sub>&odot;</sub> of ambient-composition gas (n(H<sub>2</sub>) &asymp; {sci(m_cs / mpn)}), and SO {m_so:.0f} M<sub>&odot;</sub> ({sci(m_so / mpn)}), far above the HCN limit. The CS and SO are in the ejecta; this is independent of the mass argument of section 6.
-* **Swept-up dust.** At the HCN limit (20 K) and an ambient gas-to-dust ratio of 100, swept-up dust is at most {md_sw:.3f} M<sub>&odot;</sub>, {100 * md_sw / sh['mdust']:.0f}% of the {sh['mdust']:.2f} M<sub>&odot;</sub> fitted in section 2. Sweeping up the whole dust mass would need n(H<sub>2</sub>) &asymp; {sci(100 * sh['mdust'] / mpn)} cm<sup>&minus;3</sup>.
-* **Deceleration.** For {m_lo:.1f}&ndash;{m_hi:.1f} M<sub>&odot;</sub> of ejecta (gas-to-dust 1&ndash;10), {mlim12:.1f} M<sub>&odot;</sub> swept up would slow the shell to V/V<sub>0</sub> = {m_lo / (m_lo + mlim12):.2f}&ndash;{m_hi / (m_hi + mlim12):.2f} (momentum conserved). At the HCN limit the swept-up gas would have slowed the shell substantially if the ejecta mass is near its lower end, and modestly if it is near its upper end.
-""")
+**Density needed for the swept-up mass to equal the ejecta mass** (dust {D['mdust']:.2f} M<sub>&odot;</sub> times 1 + gas-to-dust, swept out to {d['r_out_au']:.0f} au):
+
+""") + table(["gas-to-dust", "ejecta (M<sub>&odot;</sub>)", "n(H<sub>2</sub>) needed (cm<sup>&minus;3</sup>)", "over the Herschel mean", "over the ACES mean", "largest extent of gas this dense (R<sub>out</sub>)"],
+                 [[r[0].replace("gas-to-dust ", "")] + r[1:] for r in orow]) + md(f"""
+* **At the mean density the swept-up mass is {A['msw'][0]:.3f}&ndash;{A['msw'][1]:.2f} M<sub>&odot;</sub>**, {100 * A['msw'][0] / g10['mass']:.1f}&ndash;{100 * A['msw'][1] / g1['mass']:.0f}% of the ejecta for gas-to-dust 1&ndash;10. For that range equal masses need {sci0(g1['n'] / A['n'])}&ndash;{sci0(g10['n'] / A['n'])} times the Herschel mean density; a factor of 10<sup>3</sup> or more applies for gas-to-dust above about {1000 * A['n'] * mpn / D['mdust'] - 1:.0f}.
+* **The MUBLO would have to have been inside a dense core.** The last column is the radius at which gas of the required density, less the part already swept up, would exceed the {clump:.0f} M<sub>&odot;</sub> clump limit. Such a core would have to end at {orow[1][5]} R<sub>out</sub> for gas-to-dust 10. The data do not exclude a core of about the present size of the MUBLO.
+* **Deceleration.** Slowing the ejecta from 1000 to 100 km/s takes nine times the ejecta mass (momentum conserved): {m9[0]:.0f}&ndash;{m9[1]:.0f} M<sub>&odot;</sub> for gas-to-dust 1&ndash;10, from gas at {sci(m9[0] / mpn)}&ndash;{sci(m9[1] / mpn)} cm<sup>&minus;3</sup>, {sci0(m9[0] / mpn / A['n'])}&ndash;{sci0(m9[1] / mpn / A['n'])} times the Herschel mean. At the mean density the surrounding gas has slowed the MUBLO by at most {100 * A['msw'][1] / (A['msw'][1] + g1['mass']):.0f}%.
+""") + fig(os.path.join(FIG, "ambient_mean_density.png"),
+           "Column density and mean density around the MUBLO (`ambient_mean_density.py`). Left: Herschel N(H<sub>2</sub>). Middle: N(H<sub>2</sub>) from four ACES lines with the linear scaling. White and red contours are 0.5 and 2 times the value at the MUBLO (cross); the dashed circle is 60&Prime;. "
+           "Right: mean density 3&lang;N&rang;/(4R) against radius. Red lines are the densities at which the swept-up mass equals the ejecta mass for three gas-to-dust ratios; the green band is the initial density if the HCN of the red wing is swept-up gas (14c; lower edge for a swept radius of 0.7&Prime;, upper edge for R<sub>out</sub>).")
     out += "<h3>14b. HCN 1&ndash;0 is detected in the red wing, mostly at 0.3&ndash;0.7&Prime; to the SE and S</h3>" + md(f"""
 HCN is the one ambient tracer the windows detect: {redw['on']:.0f} &plusmn; {redw['sigma']:.0f} K km/s arcsec<sup>2</sup> in the red window ({redw['snr']:.1f}&sigma; against the field; no off-source aperture is higher), and {blue['on']:.0f} &plusmn; {blue['sigma']:.0f} in the blue window.
 In the 0.7&Prime; aperture the red-wing spectrum follows CS 2&ndash;1 scaled by {fac:.2f} from +75 to about +180 km/s; inside &minus;40 to +75 km/s HCN is dominated by cloud features (figure, right).
@@ -2481,21 +2542,63 @@ In the 0.7&Prime; aperture the red-wing spectrum follows CS 2&ndash;1 scaled by 
 * **Comparison with the earlier annulus test.** The paper section "Is HCN present around the source rather than on it?" found &le; 2.6&sigma; over the broad component.
   It used annuli of 0&ndash;0.5&Prime; and 0.5&ndash;1&Prime; with a window of 60&ndash;220 km/s, so the 0.3&ndash;0.7&Prime; arc is split between two annuli and part of the cloud velocities is included. The two measurements differ in aperture and window; this one is the more sensitive to an arc at the CS edge.
 * **Two readings, not separated by the data in hand.** (1) The HCN is in the ejecta with an abundance that rises outward (HCN/CS &asymp; 0.1 at the edge, &lesssim; 0.06 inside).
-  (2) It is surrounding gas swept up or entrained at the outer edge. With the ambient abundance, the measured HCN corresponds to {h['by_tex'][t12]['M_meas']:.1f}&ndash;{h['by_tex'][t20]['M_meas']:.1f} M<sub>&odot;</sub> and n(H<sub>2</sub>) &asymp; {sci(h['by_tex'][t12]['n_meas'])}&ndash;{sci(h['by_tex'][t20]['n_meas'])} cm<sup>&minus;3</sup>, and its one-sided position (SE&ndash;S, receding side) would mark where that gas is densest.
+  (2) It is surrounding gas swept up or entrained at the outer edge. With the ambient abundance, the measured HCN corresponds to {h['by_tex'][t12]['M_meas']:.1f}&ndash;{h['by_tex'][t20]['M_meas']:.1f} M<sub>&odot;</sub> for T<sub>ex</sub> = 11.6&ndash;20 K, from gas {sci0(h['by_tex'][t12]['n_meas'] / mean_density()['n'])}&ndash;{sci0(h['by_tex'][t20]['n_meas'] / mean_density()['n'])} times denser than the mean of 14a (14c), and its one-sided position (SE&ndash;S, receding side) would mark where that gas is densest.
   At the ambient composition the other tracers would lie at least {min(sp[k]['by_tex'][t12]['M_lim'] for k in ('HNCO404', 'SiO21', 'HC3N1110', 'H13COp10', 'HN13C10')) / h['by_tex'][t12]['M_meas']:.0f} times below their limits, so they cannot test reading (2).
 """) + fig(os.path.join(FIG, "hcn_wing_morphology.png"),
            "HCN 1&ndash;0 against CS 2&ndash;1 in the red wing (`swept_up_limits.py`). Left two panels: integrated intensity over +75 to +150 km/s in units of the field scatter (0.25&Prime; beam), with contours at 3, 5, 8 and 16&sigma;. "
            "The green contour is half the CS peak, and the dotted circles are 0.3&Prime; and 0.7&Prime;. Third panel: azimuthal means normalised to their peaks. "
            "Right: 0.7&Prime; aperture spectra in 18 km/s bins, with CS scaled to the HCN red-window sum; grey bands are the windows used.")
-    out += "<h3>14c. What the limit depends on</h3>" + md(f"""
+    HC = D["hcn"]["cases"]
+    ta = "%.1f" % D["hcn"]["tex_amb"]
+    crows = []
+    for nm, lab in (("red wing only, nothing added", "none: red wing only"), ("CS 2-1 profile (red wing)", "CS 2&ndash;1 profile (adopted)"),
+                    ("SO 3-2 profile (red wing)", "SO 3<sub>2</sub>&ndash;2<sub>1</sub> profile"), ("box, V = 60 km/s (red wing)", "thin shell, box profile, V = 60 km/s"),
+                    ("box, V = 130 km/s (red wing)", "thin shell, box profile, V = 130 km/s")):
+        x = HC["%s|20.0|%s" % (nm, ta)]
+        crows.append([lab, "%.0f &plusmn; %.0f" % (x["w"], x["w_err"]), "%.2f &plusmn; %.2f" % (x["mass"], x["mass_err"]),
+                      sci(x["density"][rk]), sci(x["density"]["5740"]), "&times;" + sci0(x["density"][rk] / A["n"])])
+    hc, hr = A["hcn"], A["hcn_red"]
+    mt = [HC["CS 2-1 profile (red wing)|20.0|%s" % t]["mass"] for t in ("5.0", "20.0")]
+    out += f"<h3>14c. Read as swept-up gas, the HCN is {hc['mass']:.1f} M<sub>&odot;</sub> from gas at {sci(hc['density'][rk])} cm<sup>&minus;3</sup></h3>" + md(f"""
+If the swept gas keeps the composition of the surrounding cloud, it carries X<sub>amb</sub> M<sub>sw</sub>/(&mu; m<sub>H</sub>) molecules of each species at the MUBLO velocity. Emission in an ambient tracer then bounds M<sub>sw</sub> from above, and if the HCN of 14b is all swept-up gas it also gives M<sub>sw</sub> itself.
+
+* **Ambient abundances.** The ACES columns of section 13 (annulus 10&ndash;50&Prime;, |v &minus; 45| &lt; 60 km/s, thin LTE at 11.6 K; HCN is H<sup>13</sup>CN &times; 25) divided by N(H<sub>2</sub>) = {sci(d['nh2_amb'], 2)} cm<sup>&minus;2</sup>, the median of the HiGAL source-only column map (36&Prime;) in the same annulus.
+  Herschel counts gas at all velocities and ACES only near 45 km/s, so these abundances are probably too low; the density limits scale as 1/X<sub>amb</sub> and are conservative in this respect.
+* **Measurement.** A 0.7&Prime; aperture, which contains the beam-convolved shell (R<sub>out</sub> = {d['r_out_au'] / 8200:.3f}&Prime;, beam 0.25&Prime;), on the 18&Prime; Band 3 cubes of section 13, summed over &minus;140 to &minus;40 and +75 to +230 km/s only.
+  The surrounding cloud fills &minus;60 to +75 km/s with narrow emission and resolved-out negative bowls, which cancel broad emission in a sum over the whole line; that is why the section 13 HCN result is a limit.
+  The noise is the scatter of the same aperture at about {sp['HCN10']['stats']['win']['n_off']} positions 2&ndash;8&Prime; away (1.2&ndash;1.9 times the thermal noise for HCN, SiO and CS).
+* **Window fraction.** A shell moving with the ejecta puts into the windows the same fraction of its emission as CS 2&ndash;1 does, F = {h['f_win_cs']:.2f}. A thin shell with a box profile at V = 60 / 100 / 130 km/s gives {box['60.0']:.2f} / {box['100.0']:.2f} / {box['130.0']:.2f}; at 60 km/s the limits are {h['f_win_cs'] / box['60.0']:.1f} times looser.
+
+**If the HCN is swept-up gas: its mass and the initial density.** Thin LTE at T<sub>ex</sub> = 20 K (about the temperature of the MUBLO gas, with the compressed gas taken as dense enough to thermalise HCN), the ambient HCN abundance above, and three ways to add the undetected low-velocity HCN:
+
+""") + table(["low-velocity HCN from", "total (K km/s arcsec<sup>2</sup>)", "M<sub>sw</sub> (M<sub>&odot;</sub>)", "initial n(H<sub>2</sub>), R<sub>out</sub> (cm<sup>&minus;3</sup>)", "same, 0.7&Prime; radius", "R<sub>out</sub> value over the Herschel mean"], crows) + md(f"""
+* **This is a lower limit on the density in that reading**: optical depth in HCN, or HCN lost in the shock or onto grains, would raise the mass. The red wing alone, with nothing added, gives {hr['mass']:.2f} M<sub>&odot;</sub> and {sci(hr['density'][rk])} cm<sup>&minus;3</sup>. If the HCN is in the ejecta instead (14b, reading 1) there is no lower limit.
+* **Excitation of the calibration.** Converting the ambient H<sup>13</sup>CN at 5 or 20 K instead of {D['hcn']['tex_amb']:.1f} K gives {mt[0]:.1f} or {mt[1]:.2f} M<sub>&odot;</sub>.
+* **Against 14a.** The adopted value is {sci0(hc['density'][rk] / A['n'])} times the Herschel mean density and {sci0(hc['density'][rk] / A['aces'][1])}&ndash;{sci0(hc['density'][rk] / A['aces'][0])} times the ACES one. Gas this dense could extend to {D['hcn']['max_radius_ratio']:.1f} R<sub>out</sub> before exceeding the clump limit of 14a.
+* **Against the ejecta.** The swept-up mass would equal the ejecta mass only for gas-to-dust near {hc['mass'] / D['mdust'] - 1:.0f}. For gas-to-dust 10 it is {100 * hc['mass'] / g10['mass']:.0f}% of the ejecta.
+
+**Upper limits from all ambient tracers.**
+
+""") + table(["line", "window sum (K km/s arcsec<sup>2</sup>)", "S/N (field)", "X<sub>amb</sub>", "M<sub>sw</sub> limit (M<sub>&odot;</sub>), T<sub>ex</sub> 8 / 11.6 / 20 / 40 K", "n(H<sub>2</sub>) limit (cm<sup>&minus;3</sup>), 11.6 / 20 K"], rows) + md(f"""
+Limits are the measured window sum (if positive) plus 3&sigma;, divided by F.
+
+* **HCN sets the upper limit: n(H<sub>2</sub>) &lt; {sci(h['by_tex'][t12]['n_lim'])}&ndash;{sci(h['by_tex'][t20]['n_lim'])} cm<sup>&minus;3</sup>** for T<sub>ex</sub> = 11.6&ndash;20 K ({sci(h['by_tex']['8.0']['n_lim'])} at 8 K, {sci(h['by_tex']['40.0']['n_lim'])} at 40 K), that is at most {mlim12:.1f}&ndash;{mlim20:.1f} M<sub>&odot;</sub> of swept-up ambient gas.
+  The HCN limit includes the HCN that is detected in the red window (14b).
+* **HNCO allows {sci(hn['by_tex'][t12]['n_lim'])}&ndash;{sci(hn['by_tex'][t20]['n_lim'])} cm<sup>&minus;3</sup>.** Its ambient abundance is {h['x_amb'] / hn['x_amb']:.0f} times below that of HCN and its line is weaker per molecule, so a non-detection at similar noise allows about {hn['by_tex'][t12]['n_lim'] / h['by_tex'][t12]['n_lim']:.0f} times more gas. SiO, HC<sub>3</sub>N, H<sup>13</sup>CO<sup>+</sup> and HN<sup>13</sup>C allow 10<sup>7</sup> cm<sup>&minus;3</sup> or more.
+* **CS and SO are not swept-up ambient gas.** The CS 2&ndash;1 window emission would need {m_cs:.0f} M<sub>&odot;</sub> of ambient-composition gas (n(H<sub>2</sub>) &asymp; {sci(m_cs / mpn)}), and SO {m_so:.0f} M<sub>&odot;</sub> ({sci(m_so / mpn)}), far above the HCN limit. The CS and SO are in the ejecta; this is independent of the mass argument of section 6.
+* **Swept-up dust.** At the HCN limit (20 K) and an ambient gas-to-dust ratio of 100, swept-up dust is at most {md_sw:.3f} M<sub>&odot;</sub>, {100 * md_sw / sh['mdust']:.0f}% of the {sh['mdust']:.2f} M<sub>&odot;</sub> fitted in section 2. Sweeping up the whole dust mass would need n(H<sub>2</sub>) &asymp; {sci(100 * sh['mdust'] / mpn)} cm<sup>&minus;3</sup>.
+* **Deceleration.** For {m_lo:.1f}&ndash;{m_hi:.1f} M<sub>&odot;</sub> of ejecta gas (gas-to-dust 1&ndash;10), {mlim12:.1f} M<sub>&odot;</sub> swept up would slow the shell to V/V<sub>0</sub> = {m_lo / (m_lo + mlim12):.2f}&ndash;{m_hi / (m_hi + mlim12):.2f} (momentum conserved). HCN therefore allows a slow-down by a factor of at most about {(m_lo + mlim12) / m_lo:.0f}, not by ten, if the swept gas kept its molecules.
+""")
+    out += "<h3>14d. What these numbers depend on</h3>" + md(f"""
+* **Depth of the cloud (14a).** The depth is taken equal to R<sub>u</sub>. A sheet seen face-on would be thinner, and denser by R<sub>u</sub>/depth. In the other direction, the ambient lines show two groups of velocities (about &minus;30 to 0 and 35 to 80 km/s), so the column includes more than one cloud and each is less dense than quoted.
 * **Molecules in the shocked gas.** At 60&ndash;130 km/s the shock into molecular gas is J-type and dissociates the molecules. They re-form behind the shock, H<sub>2</sub> on grains in roughly 10<sup>9</sup>/n(H<sub>2</sub>) yr (approx.).
   That is shorter than the 140&ndash;310 yr age once the cooled gas is compressed above about 10<sup>7</sup> cm<sup>&minus;3</sup>. HCN, SiO and HNCO are often enhanced, not depleted, in shocked Galactic Centre gas (approx.).
   The limit assumes ambient abundances in the swept gas and loosens by the factor by which HCN is depleted there. If SiO were enhanced as in shocked gas (X = 10<sup>&minus;8</sup> against {sci(sp['SiO21']['x_amb'])}), the SiO limit alone would be {sci(n_sio_sh)} cm<sup>&minus;3</sup>.
-* **Radius.** For a fixed mass limit n<sub>max</sub> &prop; R<sup>&minus;3</sup>. R<sub>out</sub> comes from the 15 K shell + envelope fit (section 2), and a larger swept region gives a lower limit.
+* **Radius.** For a fixed mass n &prop; R<sup>&minus;3</sup>, for the limits, the required densities and the HCN value alike. R<sub>out</sub> comes from the 15 K shell + envelope fit (section 2); 3000 au instead would raise them by {n3:.1f}, and 0.7&Prime; (5740 au), the outer edge of the HCN, would lower them by {(5740 / d['r_out_au']) ** 3:.1f}.
 * **Excitation.** Thin LTE with T<sub>ex</sub> = 8&ndash;40 K. Subthermal HCN at 10<sup>5</sup>&ndash;10<sup>6</sup> cm<sup>&minus;3</sup> is covered by the low end.
-* **What the limit allows.** Galactic Centre clouds have mean densities of order 10<sup>4</sup>&ndash;10<sup>5</sup> cm<sup>&minus;3</sup> (approx.). The limit allows that range. If the swept gas kept its molecules, it excludes a dense core (&gtrsim; 10<sup>6</sup> cm<sup>&minus;3</sup>) around the MUBLO.
+* **Molecules or not.** The mean density and the required densities of 14a do not depend on the chemistry of the swept gas. The HCN numbers of 14c do.
 
-**Reproduce:** `species_matched_filter.py` (wide cubes) &rarr; `swept_up_limits.py` &rarr; `work/swept_up/limits.json`, `png_figures/hcn_wing_morphology.png`; `make_tables.py` writes the HCN entry of `tab_limits.tex` and the `\\HCNwing...` and `\\AmbNmax...` macros.
+**Reproduce:** `species_matched_filter.py` (wide cubes) &rarr; `swept_up_limits.py` &rarr; `work/swept_up/limits.json`, `png_figures/hcn_wing_morphology.png` &rarr; `ambient_mean_density.py` &rarr; `work/swept_up/mean_density.json`, `png_figures/ambient_mean_density.png`; `make_tables.py` writes the HCN entry of `tab_limits.tex` and the `\\HCNwing...` and `\\AmbNmax...` macros.
 """)
     return out, d
 
@@ -2910,7 +3013,8 @@ The continuum axis ratio q = 0.80 (0.68&ndash;0.87) gives i = 37&deg; (30&ndash;
   These are gas-phase abundances. A CO molecule meets a grain once per {fz['t_stick'][0.03]:.0f}&ndash;{fz['t_stick'][1.0]:.0f} yr for grain radii 0.03&ndash;1 &mu;m ({fz['t_stick'][0.1]:.0f} yr at 0.1 &mu;m; set by the measured dust density, not by the gas-to-dust ratio),
   against an age of {fz['ages'][0]:.0f}&ndash;{fz['ages'][1]:.0f} yr, and at T<sub>d</sub> &lt; {fz['t_crit'][0]:.0f} K it stays there, so freeze-out can have removed a comparable or larger amount of CO (and of SO and CS, at 0.8 times the rate)
   unless the grains are micron-sized or desorption is efficient. CO-based gas masses are lower limits for that reason as well (CO report, mass section). (Section 5)
-* **Origin.** The mass exceeds what could have been swept up unless the ambient density is &ge; 10<sup>6</sup> cm<sup>&minus;3</sup>. If swept-up gas kept its molecules, HCN limits the surrounding density to &lt; {sci(hcn_wing()['n12'])}&ndash;{sci(hcn_wing()['n20'])} cm<sup>&minus;3</sup>, at most {hcn_wing()['m12']:.1f}&ndash;{hcn_wing()['m20']:.1f} M<sub>&odot;</sub> swept up (section 14). A steady wind would need eruptive mass-loss rates, so a single ejection is the simpler reading. It is not demonstrated. (Section 6)
+* **Origin.** The material was mostly ejected, not swept up. The surrounding gas has a mean density of {sci(mean_density()['n'])}&ndash;{sci(mean_density()['aces'][1])} cm<sup>&minus;3</sup>, which gives {mean_density()['msw'][0]:.3f}&ndash;{mean_density()['msw'][1]:.2f} M<sub>&odot;</sub> inside R<sub>out</sub>; equal swept-up and ejected masses need {sci0(mean_density()['need']['gas-to-dust 1']['n'] / mean_density()['n'])}&ndash;{sci0(mean_density()['need']['gas-to-dust 10']['n'] / mean_density()['n'])} times the Herschel mean density for gas-to-dust 1&ndash;10 and {sci0(mean_density()['need']['gas-to-dust 100']['n'] / mean_density()['n'])} times for 100.
+  If swept-up gas kept its molecules, HCN limits the surrounding density to &lt; {sci(hcn_wing()['n12'])}&ndash;{sci(hcn_wing()['n20'])} cm<sup>&minus;3</sup>, at most {hcn_wing()['m12']:.1f}&ndash;{hcn_wing()['m20']:.1f} M<sub>&odot;</sub> swept up (section 14). A steady wind would need eruptive mass-loss rates, so a single ejection is the simpler reading. It is not demonstrated. (Section 6)
 * **Temperature.** In 0.25&Prime; (2000 au) rings the dust temperature is flat (~13 K, OH94) within 0.5&Prime;. At 0.10&Prime; the compact source itself is 16&ndash;20 K (&beta; = 2&ndash;1.8) against 8&ndash;9 K for the extended dust in the same images at the same &beta;, warmer in every fit variant. It is not hot.
   The integrated SED is fitted by one optically thin temperature below the 15.3 K Band 9 peak brightness temperature for most opacities, so an isothermal model with T &ge; 15.3 K fits only with CDE carbon; with the measured gradient the free-T fits stand.
   A two-temperature fit, with the warm component set by the compact-source colour, is consistent with this and leaves the bulk temperature and mass unchanged; with 1 dof it is a consistency check only. (Section 7)
@@ -3207,8 +3311,8 @@ The source is the compact ALMA source with its JWST F480M counterpart (adopted c
 
 **What the numbers establish**
 
-* **The shell is mostly ejected material, not swept-up gas**, unless the ambient density is &ge; 10<sup>6</sup> cm<sup>-3</sup>: at 10<sup>4</sup>&ndash;10<sup>5</sup> cm<sup>-3</sup> the
-  ambient mass inside R<sub>out</sub> is {sw(1e4):.3f}&ndash;{sw(1e5):.2f} M<sub>&odot;</sub>, below the fitted mass. If swept-up gas kept its molecules, HCN in the line wings limits the surrounding density to &lt; {sci(hcn_wing()['n12'])}&ndash;{sci(hcn_wing()['n20'])} cm<sup>&minus;3</sup> (section 14).
+* **The shell is mostly ejected material, not swept-up gas.** The surrounding gas has a mean density of {sci(mean_density()['n'])}&ndash;{sci(mean_density()['aces'][1])} cm<sup>&minus;3</sup> (section 14a), so the
+  ambient mass inside R<sub>out</sub> is {mean_density()['msw'][0]:.3f}&ndash;{mean_density()['msw'][1]:.2f} M<sub>&odot;</sub>, well below the fitted mass. A swept-up mass equal to the ejecta mass would need a dense core of {sci(mean_density()['need']['gas-to-dust 1']['n'])}&ndash;{sci(mean_density()['need']['gas-to-dust 10']['n'])} cm<sup>&minus;3</sup> around the MUBLO (gas-to-dust 1&ndash;10). If swept-up gas kept its molecules, HCN in the line wings limits the surrounding density to &lt; {sci(hcn_wing()['n12'])}&ndash;{sci(hcn_wing()['n20'])} cm<sup>&minus;3</sup> (section 14).
 * **A steady wind would need eruptive mass loss**: {mdot_lo:.0e}&ndash;{mdot_hi:.0e} M<sub>&odot;</sub>/yr sustained for about {t_dyn_yr:.0f} yr, orders of magnitude above stellar-wind rates.
   An impulsive ejection (merger, common-envelope or explosive event) needs no such sustained rate and is the simpler reading.
 * **The momentum did not come from the present source's light.** P is {pcgs(p_lo) / p_rad:.0e}&ndash;{pcgs(p_hi) / p_rad:.0e} times what a &le; 10 L<sub>&odot;</sub> source can deliver in R/V.
@@ -3718,7 +3822,7 @@ as far as the data and the queue allowed, and their outcomes are given here. The
 1. **Morphology.** A compact source and a one-sided partial shell (arc at 0.33&Prime;, about 2700 au, PA 60&ndash;78&deg;). The asymmetry is the same in Bands 3, 7 and 9, so it is in column density, not temperature. The profile is edge-brightened: the plateau ratio is 1.05&ndash;1.07 against 0.83 for a filled sphere with a core.
 2. **Cold and faint.** The bulk dust is at 13&ndash;15 K and the compact source at 16&ndash;20 K. The dust radiates about 10&ndash;20 L<sub>&odot;</sub> in total; the central source is bounded at &le; 10 L<sub>&odot;</sub> (working range about 1&ndash;8). The absorption-corrected X-ray luminosity is below 1.6 &times; 10<sup>34</sup> erg/s.
 3. **Location.** The object lies behind the near 3 kpc arm (more than 5 kpc away) and in front of CMZ gas at +60 to +92 km/s. This rests on the foreground CO screens having &tau;(CO 3&ndash;2) of about 2 or more.
-4. **Ejected, not swept up.** Sweeping up the observed mass would need an ambient density of at least 10<sup>6</sup> cm<sup>&minus;3</sup>. The expansion age R/V is 140&ndash;310 yr over the lines and radii used. A constant-speed shell predicts a double-peaked line, which is not seen.
+4. **Ejected, not swept up.** Sweeping up a mass equal to the ejecta would need {sci(mean_density()['need']['gas-to-dust 1']['n'])}&ndash;{sci(mean_density()['need']['gas-to-dust 10']['n'])} cm<sup>&minus;3</sup> (gas-to-dust 1&ndash;10), {sci0(mean_density()['need']['gas-to-dust 1']['n'] / mean_density()['n'])}&ndash;{sci0(mean_density()['need']['gas-to-dust 10']['n'] / mean_density()['n'])} times the mean density of the surrounding gas. The expansion age R/V is 140&ndash;310 yr over the lines and radii used. A constant-speed shell predicts a double-peaked line, which is not seen.
 5. **Chemistry, stated relative to the surrounding cloud.** HCN/CS is {hcn_x}, and SO/CS is {so_x}. Both ratios are measured with the same conversion in the source and in the cloud. 34SO is detected (S/N 13), giving 32S/34S &asymp; 12&ndash;17, and 12CO is optically thick within about 1&Prime;.
 
 ## Less secure conclusions, and what this round changed
