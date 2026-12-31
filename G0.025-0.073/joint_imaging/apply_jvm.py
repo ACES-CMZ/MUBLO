@@ -140,6 +140,16 @@ def correct(basename, mtmfs):
 
 
 def main():
+    # JVM_BASENAMES=a,b: correct only these tclean basenames (paths relative to
+    # IMAGEDIR/<band> are not needed; give absolute paths) and leave
+    # jvm_epsilon.json alone.  Used for re-cleaned cubes with an OUT_TAG.
+    only = os.environ.get("JVM_BASENAMES")
+    if only:
+        for base in only.split(","):
+            print("== %s" % base)
+            correct(base, mtmfs=False)
+        return
+
     records = []
     for band in ("B7", "B9"):
         outdir = os.path.join(config.IMAGEDIR, band)

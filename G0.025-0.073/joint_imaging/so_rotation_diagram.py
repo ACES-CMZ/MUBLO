@@ -3,7 +3,7 @@
 SO rotation diagram of the MUBLO from 2025.1.00021.S.
 
 The counterpart of the SO rotation diagram of Ginsburg et al. (2024), which
-combined SO 3(2)-2(1) and 2(2)-1(1) from ACES with 7(8)-6(7) from the SMA,
+combined SO 2(3)-1(2) and 2(2)-1(1) from ACES with 7(8)-6(7) from the SMA,
 found T_rot = 31 +- 3 K, and carried 4(5)-4(4) as an upper limit.  Here every
 point comes from one 0.5" radius aperture on the MUBLO, measured exactly as in
 stacked_spectra.py: mean brightness temperature, baselined, binned to 10 km/s,
@@ -16,7 +16,7 @@ and 9) are added in quadrature for the fits.
 
 Transitions.  Every SO v=0 transition in CDMS that falls in a spectral window
 at the MUBLO velocity:
-  detected   3(2)-2(1)  9.2 K, 2(2)-1(1) 19.3 K (Band 3); 8(8)-7(7) 87.5 K (B7)
+  detected   2(3)-1(2)  9.2 K, 2(2)-1(1) 19.3 K (Band 3); 8(8)-7(7) 87.5 K (B7)
   limits     4(5)-4(4) 38.6 K (B3, 140 km/s from HC3N 11-10, itself
              undetected); 11(11)-11(10) 149.4 K (B9, covered above -156 km/s)
   not used   17(18)-17(17), 630.71 GHz, E_u = 359 K: at the spw57 edge, where
@@ -26,9 +26,9 @@ at the MUBLO velocity:
 The strong high-J pair 15(15)-14(14) and 16(15)-15(14) (645.25 and 645.88
 GHz) falls just below spw47 and is not covered.
 
-34SO 3(2)-2(1) gives an opacity check that is independent of the excitation
-model: it is the same transition as SO 3(2)-2(1), so scaling its N_u by
-32S/34S estimates the SO 3(2)-2(1) N_u without saturation.  The scaled point
+34SO 2(3)-1(2) gives an opacity check that is independent of the excitation
+model: it is the same transition as SO 2(3)-1(2), so scaling its N_u by
+32S/34S estimates the SO 2(3)-1(2) N_u without saturation.  The scaled point
 uses the Galactic Centre range 32S/34S = 17-24 adopted in the paper.  34SO
 7(8)-6(7), 14(15)-13(14) and 15(15)-14(14) are also covered; the script lists
 them, and scaled by 32S/34S their limits lie more than a dex above the SO
@@ -85,22 +85,22 @@ def line(key, species, freq, eupper, loga, gu, transition):
 # (stacked_spectra key, role, line, plot label).  The detected lines take their
 # constants from molecules.py; the rest are CDMS values through Splatalogue.
 LINES = [
-    ("SO32", "fit", mol.LINE_BY_KEY["SO32"], "$3_2$-$2_1$"),
+    ("SO32", "fit", mol.LINE_BY_KEY["SO32"], "$2_3$-$1_2$"),
     ("SO2211", "fit", mol.LINE_BY_KEY["SO2211"], "$2_2$-$1_1$"),
     ("SO8877", "fit", mol.LINE_BY_KEY["SO8877"], "$8_8$-$7_7$"),
     ("SO4544", "limit",
-     line("SO4544", "SO", 100.029640, 38.58, -5.966, 9, "4(5)-4(4)"),
-     "$4_5$-$4_4$"),
+     line("SO4544", "SO", 100.029640, 38.58, -5.966, 9, "5(4)-4(4)"),
+     "$5_4$-$4_4$"),
     ("SO1111", "limit",
-     line("SO1111", "SO", 651.493460, 149.44, -4.676, 23, "11(11)-11(10)"),
-     "$11_{11}$-$11_{10}$"),
-    ("34SO32", "isotope", mol.LINE_BY_KEY["S34O32"], "$^{34}$SO $3_2$-$2_1$"),
+     line("SO1111", "SO", 651.493460, 149.44, -4.676, 23, "11(11)-10(11)"),
+     "$11_{11}$-$10_{11}$"),
+    ("34SO32", "isotope", mol.LINE_BY_KEY["S34O32"], "$^{34}$SO $2_3$-$1_2$"),
     ("34SO7867", "context",
-     line("34SO7867", "34SO", 333.902130, 79.86, -3.329, 15, "7(8)-6(7)"),
-     "$^{34}$SO $7_8$-$6_7$"),
+     line("34SO7867", "34SO", 333.902130, 79.86, -3.329, 15, "8(7)-7(6)"),
+     "$^{34}$SO $8_7$-$7_6$"),
     ("34SO1415", "context",
-     line("34SO1415", "34SO", 631.742131, 249.36, -2.478, 29, "14(15)-13(14)"),
-     "$^{34}$SO $14_{15}$-$13_{14}$"),
+     line("34SO1415", "34SO", 631.742131, 249.36, -2.478, 29, "15(14)-14(13)"),
+     "$^{34}$SO $15_{14}$-$14_{13}$"),
     ("34SO1515", "context",
      line("34SO1515", "34SO", 632.647840, 256.13, -2.476, 31, "15(15)-14(14)"),
      "$^{34}$SO $15_{15}$-$14_{14}$"),
@@ -251,7 +251,7 @@ def report(rows, tcont, thin, lte):
 
 
 def saturation_check(rows, tcont, lte):
-    """Peak of SO 3(2)-2(1) against the LTE ceiling J(T_ex) - J(T_bg) - T_c.
+    """Peak of SO 2(3)-1(2) against the LTE ceiling J(T_ex) - J(T_bg) - T_c.
 
     A thick line cannot exceed this in LTE with unit filling, so a profile
     that flattens at the ceiling supports the fitted T_ex and optical depth.
@@ -265,7 +265,7 @@ def saturation_check(rows, tcont, lte):
     ceiling = (mol.rayleigh_jeans(lte["tex"], freq)
                - mol.rayleigh_jeans(TBG, freq) - tcont[r["key"]])
     _, tau0 = model_w(meta, lte["logn"], lte["tex"], tcont[r["key"]])
-    print("SO 3(2)-2(1): median T_B over |v - %g| < 100 km/s = %.2f K, "
+    print("SO 2(3)-1(2): median T_B over |v - %g| < 100 km/s = %.2f K, "
           "maximum bin %.2f K; LTE ceiling %.2f K, model peak %.2f K"
           % (inv.VSYS, np.nanmedian(s["tb"][core]), np.nanmax(s["tb"][core]),
              ceiling, ceiling * (1 - np.exp(-tau0))))
@@ -275,12 +275,12 @@ def saturation_check(rows, tcont, lte):
 
 
 def isotope_check(rows, tcont, lte):
-    """W(SO)/W(34SO) for 3(2)-2(1): observed, and the LTE model's."""
+    """W(SO)/W(34SO) for 2(3)-1(2): observed, and the LTE model's."""
     so = next(r for r in rows if r["key"] == "SO32")
     s34 = next(r for r in rows if r["key"] == "34SO32")
     obs = so["W"] / s34["W"]
     eobs = obs * np.hypot(so["eW"] / so["W"], s34["eW"] / s34["W"])
-    print("W(SO 3(2)-2(1)) / W(34SO 3(2)-2(1)) = %.2f +- %.2f observed"
+    print("W(SO 2(3)-1(2)) / W(34SO 2(3)-1(2)) = %.2f +- %.2f observed"
           % (obs, eobs))
     out = dict(observed=obs, eobserved=eobs)
     for ratio in S32_S34:
@@ -291,12 +291,12 @@ def isotope_check(rows, tcont, lte):
         print("   LTE model with 32S/34S = %g: %.1f (tau(34SO) = %.2f)"
               % (ratio, w_so / w34, tau34))
         out["model_%g" % ratio] = w_so / w34
-    # the SO 3(2)-2(1) optical depth that reproduces the observed ratio
+    # the SO 2(3)-1(2) optical depth that reproduces the observed ratio
     for ratio in S32_S34:
         grid = np.linspace(0.01, 20, 4000)
         pred = (1 - np.exp(-grid)) / (1 - np.exp(-grid / ratio))
         tau = float(np.interp(obs, pred[::-1], grid[::-1]))
-        print("   tau(SO 3(2)-2(1)) implied by the observed ratio for "
+        print("   tau(SO 2(3)-1(2)) implied by the observed ratio for "
               "32S/34S = %g: %.1f" % (ratio, tau))
         out["tau_implied_%g" % ratio] = tau
     return out
@@ -340,7 +340,7 @@ def figure(rows, tcont, thin, lte):
                         arrowprops=dict(arrowstyle="->", color=SO_COLOR,
                                         lw=1.0, alpha=0.8), zorder=3)
         ax.plot(eu, yc, "o", color=SO_COLOR, ms=7, zorder=5)
-        # 3(2)-2(1) and 2(2)-1(1) are 10 K apart: label them on opposite sides
+        # 2(3)-1(2) and 2(2)-1(1) are 10 K apart: label them on opposite sides
         dx, ha = (-8, "right") if r["key"] == "SO32" else (8, "left")
         ax.annotate("%s (%s)" % (r["label"], r["band"]), xy=(eu, min(y, yc)),
                     xytext=(dx, -14), textcoords="offset points", fontsize=8.5,
@@ -355,7 +355,7 @@ def figure(rows, tcont, thin, lte):
                     xytext=(8, -3), textcoords="offset points", fontsize=8.5,
                     color=SO_COLOR, va="center")
 
-    # 34SO 3(2)-2(1) times 32S/34S: open is thin, filled is corrected like the
+    # 34SO 2(3)-1(2) times 32S/34S: open is thin, filled is corrected like the
     # SO points; the bar spans the 32S/34S range and the measurement error.
     eu = s34["meta"]["eupper"]
     lo, hi = S32_S34

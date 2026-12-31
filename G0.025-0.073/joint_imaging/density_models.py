@@ -98,7 +98,14 @@ class Model:
     x_co: float = 1.0e-4
     x_13co: float = 4.0e-6
     x_so: float = 1.0e-8
+    x_cs: float = 1.0e-8
+    x_rcut: float = 0.0           # au; abundances are zero beyond this radius (0 = no cut)
+    x_s: float = 0.0              # abundance ~ (r / R_REF)^-x_s
     opr: float = 3.0
+    gtd: float = GAS_TO_DUST      # gas-to-dust mass ratio
+    f_env: float = 0.0            # shell_env: mass fraction in the outer envelope
+    p_env: float = 2.0            # shell_env: envelope power-law index
+    r_env: float = 6000.0         # shell_env: envelope outer radius (au)
     name: str = ""
 
     def shape(self, r):
@@ -110,6 +117,14 @@ class Model:
         if self.density == "power":
             s = np.where((r >= self.r_in) & (r < self.r_out), (np.maximum(r, 1.0) / R_REF) ** (-self.p), 0.0)
             return s
+        if self.density == "shell_env":
+            # thick shell [r_in, r_out) plus a power-law envelope [r_out, r_env), each of unit mass
+            rr = np.arange(0.5, R_MAX, 1.0)
+            sh = lambda x: ((x >= self.r_in) & (x < self.r_out)).astype(float)
+            en = lambda x: np.where((x >= self.r_out) & (x < self.r_env), (np.maximum(x, 1.0) / R_REF) ** (-self.p_env), 0.0)
+            i_sh = np.sum(4 * np.pi * rr ** 2 * sh(rr))
+            i_en = np.sum(4 * np.pi * rr ** 2 * en(rr))
+            return (1.0 - self.f_env) * sh(r) / i_sh + self.f_env * en(r) / max(i_en, 1e-30)
         raise ValueError(self.density)
 
     def _norm(self):
@@ -130,13 +145,22 @@ class Model:
             return np.minimum(self.v_ref * (np.maximum(r, 1.0) / R_REF) ** (-self.wind_a), self.v_max)
         raise ValueError(self.velocity)
 
+    def xfac(self, r):
+        """Radial modulation of the molecular abundances (1 for uniform abundances)."""
+        r = np.asarray(r, dtype=float)
+        f = (np.maximum(r, 1.0) / R_REF) ** (-self.x_s)
+        if self.x_rcut > 0:
+            f = f * (r < self.x_rcut)
+        return f
+
     def temp(self, r):
         r = np.asarray(r, dtype=float)
         return np.clip(self.t0 * (np.maximum(r, 1.0) / R_REF) ** (-self.t_q), 3.0, 1000.0)
 
     def label(self):
         d = {"uniform": "uniform sphere", "shell": "shell %d-%d au" % (self.r_in, self.r_out),
-             "power": "r$^{-%g}$ %d-%d au" % (self.p, self.r_in, self.r_out)}[self.density]
+             "power": "r$^{-%g}$ %d-%d au" % (self.p, self.r_in, self.r_out),
+             "shell_env": "shell %d-%d au + %d%% r$^{-%g}$ envelope" % (self.r_in, self.r_out, 100 * self.f_env, self.p_env)}[self.density]
         v = {"const": "V=%g" % self.v_ref, "wind": "V$\\propto r^{-%g}$" % self.wind_a}[self.velocity]
         return "%s, %s" % (d, v)
 
@@ -153,7 +177,8 @@ def kappa(freq_hz, table="mrn6"):
     return float(_KAPPA[table](freq_hz))
 
 
-def ray_grid(dz=5.0, dp=10.0, pmax=R_MAX):
+def ray_grid(dz=5.0, dp=10.0, pmax=None):
+    pmax = R_MAX if pmax is None else pmax
     z = np.arange(-R_MAX, R_MAX, dz) + dz / 2
     p = np.arange(0.0, pmax, dp) + dp / 2
     return p, z
@@ -168,7 +193,7 @@ def dust_rays(model, freq_hz, p=None, z=None, table="mrn6"):
     inten = np.full(p.shape, planck(freq_hz, TCMB))
     for zk in z[::-1]:                       # from the back to the observer
         r = np.hypot(p, zk)
-        rho_d = model.n_h2(r) * MU_H2 * MH / GAS_TO_DUST
+        rho_d = model.n_h2(r) * MU_H2 * MH / model.gtd
         dtau = kap * rho_d * dz * AU
         s = planck(freq_hz, model.temp(r))
         e = np.exp(-dtau)
@@ -245,7 +270,12 @@ class Lamda:
         Cm = np.zeros((nz, self.nlev, self.nlev))
         fo = opr / (1 + opr)
         for key, (temps, cu, cl, rates) in self.partners.items():
-            frac = {"ph2": 1 - fo, "oh2": fo}.get(key, 1.0)
+            if key.endswith("oh2") or "ortho" in key:
+                frac = fo
+            elif key.endswith("ph2") or "para" in key:
+                frac = 1 - fo
+            else:
+                frac = 1.0
             dens = n_h2 * frac
             for k in range(len(cu)):
                 kd = np.interp(T, temps, rates[k])               # u -> l
@@ -260,17 +290,20 @@ _LAMDA = {}
 
 
 def lamda(name):
-    spec = {"co": ("co.dat", 21), "13co": ("13co.dat", 21), "so": ("so@lique.dat", 40)}[name]
+    spec = {"co": ("co.dat", 21), "13co": ("13co.dat", 21), "so": ("so@lique.dat", 40),
+            "cs": ("cs.dat", 25)}[name]
     if name not in _LAMDA:
         _LAMDA[name] = Lamda(*spec)
     return _LAMDA[name]
 
 
 def lvg_populations(mol, T, n_h2, n_mol, V, dVdr, r, sigma_turb, opr=3.0, lte=False,
-                    maxit=200, tol=1e-4):
+                    maxit=200, tol=1e-4, jext=None):
     """Fractional level populations per zone in the Sobolev approximation.
 
-    ``V`` km/s, ``dVdr`` km/s per au, ``r`` au, all on the zone grid.
+    ``V`` km/s, ``dVdr`` km/s per au, ``r`` au, all on the zone grid.  ``jext``
+    (nz, ntransitions) is an extra mean intensity (cgs) added to the CMB, e.g.
+    the dust radiation field.
     """
     if lte:
         return mol.lte(T)
@@ -287,7 +320,9 @@ def lvg_populations(mol, T, n_h2, n_mol, V, dVdr, r, sigma_turb, opr=3.0, lte=Fa
     nup, nlo, gu, gl = mol.up, mol.lo, mol.g[mol.up], mol.g[mol.lo]
     Bul = C ** 2 * mol.A / (2 * H * mol.nu ** 3)
     Blu = Bul * gu / gl
-    Jbg = planck(mol.nu, TCMB)
+    Jbg = np.broadcast_to(planck(mol.nu, TCMB), (nz, len(mol.nu))).copy()
+    if jext is not None:
+        Jbg = Jbg + jext
     tau_pref = mol.A * C ** 3 / (8 * np.pi * mol.nu ** 3)
     for it in range(maxit):
         xl, xu = pop[:, nlo], pop[:, nup]
@@ -296,9 +331,9 @@ def lvg_populations(mol, T, n_h2, n_mol, V, dVdr, r, sigma_turb, opr=3.0, lte=Fa
         small = np.abs(tau) < 1e-6
         beta_mu = np.where(small, 1 - tau / 2, -np.expm1(-np.clip(tau, -50, 700)) / np.where(small, 1, tau))
         beta = (beta_mu * wmu[None, None, :]).sum(-1)
-        Rm = Cm.copy()
-        rate_ul = beta * (mol.A[None, :] + Bul[None, :] * Jbg[None, :])
-        rate_lu = beta * Blu[None, :] * Jbg[None, :]
+        Rm = Cm + 1e-25            # tiny all-to-all floor keeps cold, low-density zones nonsingular
+        rate_ul = beta * (mol.A[None, :] + Bul[None, :] * Jbg)
+        rate_lu = beta * Blu[None, :] * Jbg
         Rm[:, nup, nlo] += rate_ul
         Rm[:, nlo, nup] += rate_lu
         A = np.transpose(Rm, (0, 2, 1)).copy()            # A[z, i, j] = rate j -> i
@@ -306,7 +341,10 @@ def lvg_populations(mol, T, n_h2, n_mol, V, dVdr, r, sigma_turb, opr=3.0, lte=Fa
         A[:, 0, :] = 1.0
         b = np.zeros((nz, mol.nlev))
         b[:, 0] = 1.0
-        new = np.linalg.solve(A, b[:, :, None])[:, :, 0]
+        try:
+            new = np.linalg.solve(A, b[:, :, None])[:, :, 0]
+        except np.linalg.LinAlgError:       # a zone with an exactly singular rate matrix (extreme tau): least squares
+            new = np.stack([np.linalg.lstsq(A[i], b[i], rcond=None)[0] for i in range(nz)])
         new = np.clip(new, 1e-60, None)
         new /= new.sum(1, keepdims=True)
         err = np.max(np.abs(new - pop) / np.maximum(pop, 1e-12))
@@ -335,13 +373,14 @@ def line_cube(model, species, freq_ghz, table="mrn6", lte=False, vmax=250.0, dv=
     # populations on a 1-D zone grid
     rz = np.arange(n_zone_step / 2, R_MAX + n_zone_step, n_zone_step)
     nh2 = model.n_h2(rz)
-    x = {"co": model.x_co, "13co": model.x_13co, "so": model.x_so}[species]
-    ok = nh2 > 0
+    x = {"co": model.x_co, "13co": model.x_13co, "so": model.x_so, "cs": model.x_cs}[species]
+    xz = x * model.xfac(rz)
+    ok = (nh2 > 0) & (xz > 1e-30)
     Tz = model.temp(rz)
     Vz = model.vel(rz)
     dVdr = np.gradient(Vz, rz)
     pop_all = np.tile(mol.lte(np.array([30.0])), (len(rz), 1))
-    pop_all[ok] = lvg_populations(mol, Tz[ok], nh2[ok], nh2[ok] * x, Vz[ok], dVdr[ok], rz[ok],
+    pop_all[ok] = lvg_populations(mol, Tz[ok], nh2[ok], nh2[ok] * xz[ok], Vz[ok], dVdr[ok], rz[ok],
                                   model.sigma_turb, model.opr, lte)
     xu = pop_all[:, mol.up[k]]
     xl = pop_all[:, mol.lo[k]]
@@ -357,7 +396,7 @@ def line_cube(model, species, freq_ghz, table="mrn6", lte=False, vmax=250.0, dv=
         mu = zk / np.maximum(r, 1e-9)
         n = model.n_h2(r)
         T = model.temp(r)
-        a_d = kap * n * MU_H2 * MH / GAS_TO_DUST                       # cm^2/cm^3 = 1/cm
+        a_d = kap * n * MU_H2 * MH / model.gtd                       # cm^2/cm^3 = 1/cm
         bd = planck(nu, T)
         dtd = a_d * dz * AU
         e = np.exp(-dtd)
@@ -366,7 +405,7 @@ def line_cube(model, species, freq_ghz, table="mrn6", lte=False, vmax=250.0, dv=
         if not act.any():
             I_line = I_line * np.exp(-dtd)[:, None] + (bd * (1 - np.exp(-dtd)))[:, None]
             continue
-        nmol = n * x
+        nmol = n * x * model.xfac(r)
         xl_r = np.interp(r, rz, xl)
         xu_r = np.interp(r, rz, xu)
         sig = np.interp(r, rz, sig_kms)
@@ -402,10 +441,16 @@ def to_image(p_au, prof, pix=0.01, half=1.2):
 
 
 def beam_smooth(img, pix=0.01, fwhm=BEAM_FWHM):
-    sig = fwhm / 2.3548 / pix
+    """Gaussian beam smoothing; ``fwhm`` is a scalar or (bmaj, bmin) in arcsec.
+
+    The orientation of an elliptical beam is irrelevant for the azimuthal
+    profile of an axisymmetric image, so the axes are left along x and y.
+    """
+    fw = np.broadcast_to(np.asarray(fwhm, dtype=float), (2,))
+    sig = fw / 2.3548 / pix
     if img.ndim == 2:
-        return gaussian_filter(img, sig, mode="constant")
-    return np.array([gaussian_filter(i, sig, mode="constant") for i in img])
+        return gaussian_filter(img, (sig[1], sig[0]), mode="constant")
+    return np.array([gaussian_filter(i, (sig[1], sig[0]), mode="constant") for i in img])
 
 
 def radial_profile(img, edges_arcsec, pix=0.01, half=1.2):
@@ -418,11 +463,14 @@ def radial_profile(img, edges_arcsec, pix=0.01, half=1.2):
 OMEGA_BEAM = 1.1331 * (BEAM_FWHM / 206265.0) ** 2
 
 
-def dust_image(model, freq_hz, table="mrn6"):
-    """Beam-convolved dust image in Jy/beam on the 0.01" grid."""
-    p, I = dust_rays(model, freq_hz, table=table)
-    img = to_image(p, I)
-    return beam_smooth(img) * 1e23 * OMEGA_BEAM
+def dust_image(model, freq_hz, table="mrn6", beam=None, pix=0.01, half=1.2, dz=5.0):
+    """Beam-convolved dust image in Jy/beam; ``beam`` = (bmaj, bmin) arcsec, default the matched 0.25" beam."""
+    p, z = ray_grid(dz=dz)
+    p, I = dust_rays(model, freq_hz, p=p, z=z, table=table)
+    img = to_image(p, I, pix=pix, half=half)
+    bm = BEAM_FWHM if beam is None else beam
+    omega = 1.1331 * np.prod(np.broadcast_to(np.asarray(bm, dtype=float), (2,))) / 206265.0 ** 2
+    return beam_smooth(img, pix=pix, fwhm=bm) * 1e23 * omega
 
 
 def fit_mass(model, freq_hz, target_jy_beam, table="mrn6"):

@@ -100,6 +100,8 @@ SINGLE_CONFIG_MEMBERS = {
     ),
 }
 
+ALL_MEMBERS = dict(MEMBERS, **SINGLE_CONFIG_MEMBERS)
+
 BANDS = {
     # Delivered synthesised beams: B7 TM1 0.061x0.048", TM2 0.253x0.183".
     # 0.009" cell gives ~5 pixels across the minor axis of the joint beam.
@@ -154,15 +156,15 @@ AUTOMASK = dict(
 
 def member_working_dir(key):
     """Directory holding the restored MSs for one member OUS."""
-    return os.path.join(MEMBERS[key]["path"], "calibrated", "working")
+    return os.path.join(ALL_MEMBERS[key]["path"], "calibrated", "working")
 
 
 def member_calibration_dir(key):
-    return os.path.join(MEMBERS[key]["path"], "calibration")
+    return os.path.join(ALL_MEMBERS[key]["path"], "calibration")
 
 
 def member_script_dir(key):
-    return os.path.join(MEMBERS[key]["path"], "script")
+    return os.path.join(ALL_MEMBERS[key]["path"], "script")
 
 
 def read_selfcal_json(key):

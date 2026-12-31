@@ -35,11 +35,11 @@ import config  # noqa: E402
 
 def main():
     member_key = os.environ.get("MEMBER")
-    if member_key not in config.MEMBERS:
+    if member_key not in config.ALL_MEMBERS:
         raise ValueError("set MEMBER to one of %s (got %r)"
-                         % (sorted(config.MEMBERS), member_key))
+                         % (sorted(config.ALL_MEMBERS), member_key))
 
-    member = config.MEMBERS[member_key]
+    member = config.ALL_MEMBERS[member_key]
     memberdir = member["path"]
     print("=== restoring %s (%s)" % (member_key, member["mous"]))
     print("    %s" % memberdir)

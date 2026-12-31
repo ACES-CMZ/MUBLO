@@ -6,6 +6,8 @@ defaults, which produce heavy spines, small type and inconsistent colour use.
 This module sets a consistent style and provides a few helpers so the figures
 look like they belong to one paper.
 """
+import re
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -106,3 +108,57 @@ def sqrt_norm(data, percent=99.5):
     from astropy.visualization import ImageNormalize, AsinhStretch, PercentileInterval
     return ImageNormalize(data, interval=PercentileInterval(percent),
                           stretch=AsinhStretch(0.1))
+
+
+def bold_math(text):
+    """Make the $...$ parts of a label bold too (fontweight does not reach mathtext); Latin symbols stay italic."""
+    return re.sub(r"\$([^$]+)\$", lambda m: "$\\%s{%s}$" % ("mathbfit" if m.group(1)[0].isalpha() else "mathbf", m.group(1)), text)
+
+
+def panel_text(ax, x, y, text, size, **kw):
+    """Text drawn on a grey-scale map: large, bold, one solid colour, no outline.
+
+    Outlined (white with a black stroke) text at the size of the body text is hard to pick out against varying greys,
+    so labels on maps are solid bold black.  Call finish_panel_text(fig) before saving: it shrinks labels wider than
+    their panel and turns the few that lie on dark pixels white.  x, y are axes fractions unless transform is given."""
+    kw.setdefault("transform", ax.transAxes)
+    kw.setdefault("zorder", 8)
+    kw.setdefault("linespacing", 1.1)
+    t = ax.text(x, y, bold_math(text), color="k", fontsize=size, fontweight="bold", **kw)
+    t.set_gid("panel_text")
+    return t
+
+
+def panel_scalebar(ax, x1, y, length, text, size, below=False, gap=0.05):
+    """Solid scale bar from x1 to x1 + length (data units) with its label; the bar takes the colour of the label."""
+    bar, = ax.plot([x1 + length, x1], [y, y], color="k", lw=2.5, solid_capstyle="butt", zorder=7)
+    t = panel_text(ax, x1 + length / 2, y - gap if below else y + gap, text, size, ha="center", va="top" if below else "bottom",
+                   transform=ax.transData)
+    t.scalebar = bar
+
+
+def finish_panel_text(fig, min_contrast=2.0, max_width=0.95):
+    """Fit the panel_text labels to their panels and choose black or white from the pixels beneath each.
+
+    Black is used unless the 15th percentile of its luminance contrast ratio over the label area is below min_contrast
+    and white does better there (mid-grey, S/N = 0, gives 5 for black and 4 for white)."""
+    texts = [t for ax in fig.axes for t in ax.texts if t.get_gid() == "panel_text"]
+    fig.canvas.draw()
+    for t in texts:
+        width = t.get_window_extent().width / t.axes.get_window_extent().width
+        if width > max_width:
+            t.set_fontsize(t.get_fontsize() * max_width / width)
+    for t in texts:
+        t.set_visible(False)
+    fig.canvas.draw()
+    rgb = np.asarray(fig.canvas.buffer_rgba())[..., :3] / 255.0
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    lum = lin @ np.array([0.2126, 0.7152, 0.0722])
+    for t in texts:
+        t.set_visible(True)
+        b = t.get_window_extent()
+        under = lum[max(int(lum.shape[0] - b.y1), 0):int(lum.shape[0] - b.y0) + 1, max(int(b.x0), 0):int(b.x1) + 1]
+        black, white = (np.percentile(c, 15) for c in ((under + 0.05) / 0.05, 1.05 / (under + 0.05)))
+        t.set_color("w" if black < min_contrast and white > black else "k")
+        if hasattr(t, "scalebar"):
+            t.scalebar.set_color(t.get_color())

@@ -14,7 +14,7 @@
 #
 #   sbatch --export=ALL,MEMBER=B7_TM1 run_restore.sbatch
 #
-# MEMBER is one of B7_TM1 B7_TM2 B9_TM1 B9_TM2 (see joint_imaging/config.py).
+# MEMBER is one of B3_TM1 B7_TM1 B7_TM2 B9_TM1 B9_TM2 (see joint_imaging/config.py).
 
 set -euo pipefail
 

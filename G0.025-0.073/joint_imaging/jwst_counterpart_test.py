@@ -28,13 +28,14 @@ from photutils.detection import DAOStarFinder
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
+import adopted_centre as ac  # noqa: E402
 
 ROOT = "/orange/adamginsburg/jwst/gc-treasury"
 F480 = os.path.join(ROOT, "F480M/pipeline")
 OBS = [("jw10678-o061_t001_nircam_clear-f480m-merged_i2d.fits", "o061"),
        ("jw10678-o069_t001_nircam_clear-f480m-merged_i2d.fits", "o069")]
-COORD = SkyCoord(config.MUBLO_RA_DEG * u.deg, config.MUBLO_DEC_DEG * u.deg,
-                 frame="icrs")
+#: Adopted ALMA compact-source position, not the nominal catalogue position.
+COORD = ac.CENTRE
 
 
 def detect(fname, size=20.0 * u.arcsec):
@@ -53,7 +54,7 @@ def detect(fname, size=20.0 * u.arcsec):
         return None
     sky = w.pixel_to_world(tbl["xcentroid"], tbl["ycentroid"])
     sep = COORD.separation(sky).arcsec
-    area = (d.shape[0] * pix) * (d.shape[1] * pix) / 3600.0 ** 2  # arcmin^2
+    area = (d.shape[0] * pix) * (d.shape[1] * pix) / 3600.0  # arcsec^2 -> arcmin^2
     return dict(tbl=tbl, sky=sky, sep=sep, pix=pix, area=area, std=std, med=med)
 
 
@@ -76,8 +77,12 @@ def main():
               % (tag, nearest))
         print("     %d sources at least as bright in %.2f arcmin^2 "
               "-> %.0f per arcmin^2" % (brighter, r["area"], dens))
-        print("     chance of a random position falling this close: %.2f"
+        print("     chance of a random position falling this close: %.2g"
               % p)
+        if brighter > 0.9 * len(r["tbl"]):
+            print("     NB: this source is among the faintest in the list, so 'at least as bright' "
+                  "counts almost every detection;\n     the list is incomplete at the faint end, so "
+                  "the density, and p, are lower limits")
         print("     (%d sources detected above 5 sigma in the cutout)"
               % len(r["tbl"]))
         d5 = np.sort(r["sep"])[:5]

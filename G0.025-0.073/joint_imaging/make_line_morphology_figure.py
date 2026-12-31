@@ -45,8 +45,8 @@ from astropy.wcs import WCS
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-import matplotlib.patheffects as pe  # noqa: E402
 from matplotlib.patches import Circle  # noqa: E402
+from matplotlib.transforms import ScaledTranslation  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
@@ -64,13 +64,13 @@ CS_RESULTS = os.path.join(config.WORKROOT, "cs_analysis", "results.json")
 AMBIENT = os.path.join(config.WORKROOT, "aces", "ambient_ratios.json")
 CYAN = "#00e5ff"
 WIDTH_IN = 7.1                  # AASTeX two-column text width
-FS_NAME, FS_INFO, FS_TICK, FS_AXIS = 8.5, 7.5, 7.5, 9.0
+FS_NAME, FS_INFO, FS_TICK, FS_AXIS = 9.5, 9.0, 7.5, 9.0       # name and info: bold labels on the maps
 
 LABEL = {
-    "SO2211": "SO 2(2)–1(1)",
-    "SO32": "SO 3(2)–2(1)",
-    "S34O32": "$^{34}$SO 3(2)–2(1)",
-    "SO8877": "SO 8(8)–7(7)",
+    "SO2211": "SO 2$_2$–1$_1$",
+    "SO32": "SO 2$_3$–1$_2$",
+    "S34O32": "$^{34}$SO 2$_3$–1$_2$",
+    "SO8877": "SO 8$_8$–7$_7$",
     "SO2_431": "SO$_2$ 4(3,1)–3(2,2)",
     "SO2_13212": "SO$_2$ 13(2,12)–12(1,11)",
     "CS21": "CS 2–1",
@@ -159,11 +159,11 @@ def panel(ax, key, info, expected=None):
         ax.contour(expected[key]["map"] / sig, levels=[3], colors=CYAN, linewidths=1.2, linestyles=":",
                    origin="lower", extent=ext)
     ax.add_patch(Circle((0, 0), R_PEAK, fill=False, ec="k", lw=0.5, ls=(0, (1, 2))))
-    halo = [pe.withStroke(linewidth=1.5, foreground="k")]
-    ax.text(0.04, 0.96, LABEL[key], transform=ax.transAxes, ha="left", va="top", color="w", fontsize=FS_NAME,
-            path_effects=halo, zorder=8)
-    ax.text(0.96, 0.04, "$E_u$ = %.0f K\n$\\sigma$ = %s" % (eu_of(key), ("%.1f" if sig < 10 else "%.0f") % sig), transform=ax.transAxes,
-            ha="right", va="bottom", color="w", fontsize=FS_INFO, linespacing=1.1, path_effects=halo, zorder=8)
+    fs.panel_text(ax, 0.04, 0.97, LABEL[key], FS_NAME, ha="left", va="top")
+    fs.panel_text(ax, 0.97, 0.03, "$\\sigma$ = %s K km s$^{-1}$" % (("%.1f" if sig < 10 else "%.0f") % sig), FS_INFO, ha="right", va="bottom")
+    # one line above, whatever the panel size
+    fs.panel_text(ax, 0.97, 0.03, "$E_u$ = %.0f K" % eu_of(key), FS_INFO, ha="right", va="bottom",
+                  transform=ax.transAxes + ScaledTranslation(0, 1.12 * FS_INFO / 72, ax.figure.dpi_scale_trans))
     ax.set_xlim(HALF, -HALF)
     ax.set_ylim(-HALF, HALF)
     ax.set_xticks([0.5, 0.0, -0.5])
@@ -216,6 +216,7 @@ def grid_figure(keys, stem, info, expected, vrange, ncol=4):
     cb = fig.colorbar(ims[-1], cax=cax)
     hdr.set_ticks(cb, norm, fontsize=FS_TICK)
     cb.set_label("$W / \\sigma$", fontsize=FS_AXIS)
+    fs.finish_panel_text(fig)
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(FIGDIR, "%s.%s" % (stem, ext)), dpi=300, bbox_inches=None)
     plt.close(fig)

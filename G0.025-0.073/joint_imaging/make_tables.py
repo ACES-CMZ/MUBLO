@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 import molecules as mol  # noqa: E402
 import species_matched_filter as smf  # noqa: E402
+import so_labels  # noqa: E402
 
 OUTDIR = os.path.join(config.WORKROOT, "cs_analysis")
 MFDIR = os.path.join(config.WORKROOT, "species_filter")
@@ -122,6 +123,8 @@ def tex_list(items):
 
 def main():
     t = Table.read(os.path.join(OUTDIR, "line_results.ecsv"))
+    # the labels come from molecules.py; the stored table keeps those of the run that wrote it
+    t["transition"] = [mol.LINE_BY_KEY[k]["transition"] for k in t["key"]]
     with open(os.path.join(OUTDIR, "results.json")) as fh:
         R = json.load(fh)
     os.makedirs(PAPER, exist_ok=True)
@@ -178,7 +181,7 @@ def main():
         a = apk[r["key"]]
         mark = ""
         # mark a blend only when the other line is one of the detected lines
-        blend = "" if np.ma.is_masked(a["blend"]) else str(a["blend"])
+        blend = "" if np.ma.is_masked(a["blend"]) else so_labels.relabel(str(a["blend"]))
         if blend and blend.split(" (")[0] in detnames:
             mark = "\\tablenotemark{a}"
             blended.append((r, a))
@@ -213,7 +216,7 @@ def main():
         blend_note = ""
         if blended:
             r, a = blended[0]
-            name, dv = re.match(r"(.+) \(([+-]?[\d.]+) km/s\)", str(a["blend"])).groups()
+            name, dv = re.match(r"(.+) \(([+-]?[\d.]+) km/s\)", so_labels.relabel(str(a["blend"]))).groups()
             prow = [d for d in det if "%s %s" % (d["species"], d["transition"]) == name][0]
             blend_note = ("$^{\\rm a}$Blended with %s %s, $%.0f$~\\kms\\ away; the filter output ($%.0f$~K~\\kms) "
                           "is dominated by that line, so the entry bounds the sum.\n"

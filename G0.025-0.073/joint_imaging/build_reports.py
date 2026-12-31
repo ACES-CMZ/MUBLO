@@ -36,6 +36,7 @@ import adopted_centre as ac  # noqa: E402
 import co_freezeout  # noqa: E402
 import density_models as dm_  # noqa: E402
 import fit_core_pl_shell as fcps  # noqa: E402
+import so_labels  # noqa: E402
 
 JI = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(config.ROOT, "png_figures")
@@ -201,6 +202,7 @@ def table(header, rows):
 
 
 def page(title, body):
+    body = so_labels.relabel(body)          # SO lines as N(J), also where stored tables carry J(N)
     nav, body = add_toc(title, body)
     body = link_sections(body)
     return ("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"

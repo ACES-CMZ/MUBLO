@@ -45,6 +45,8 @@ LINES = {
     "HN13C":  ("HN13C", "1-0",      87.09085, 4.18, -4.729,  3, 1.0),
     "HC3N":   ("HC3N",  "11-10",   100.07639, 28.8, -4.110, 23, 1.0),
     "SiO21":  ("SiO",   "2-1",      86.84696, 6.25, -4.532,  5, 1.0),
+    "H13COp": ("H13CO+", "1-0",     86.754288, 4.16, -4.414,  3, 1.0),
+    "HNCO":   ("HNCO",  "4(0,4)-3(0,3)", 87.925237, 10.55, -5.057, 9, 1.0),
 }
 
 
@@ -104,6 +106,10 @@ def main(tex=None):
         for sp, N in sorted(cols.items()):
             if sp != "CS":
                 print("     N(%-6s)/N(CS) = %.3f" % (sp, N / cols["CS"]))
+        import json
+        with open(os.path.join(ACES, "ambient_ratios.json"), "w") as fh:
+            json.dump(dict(tex=tex, rin=RIN, rout=ROUT, vhalf=CORE, columns=cols,
+                           ratio_CS={sp: N / cols["CS"] for sp, N in cols.items()}), fh, indent=1)
     return cols
 
 

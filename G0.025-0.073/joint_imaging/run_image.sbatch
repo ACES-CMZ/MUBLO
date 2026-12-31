@@ -16,6 +16,9 @@
 #   sbatch --export=ALL,BAND=B7,IMTYPE=line,SPW=25   run_image.sbatch
 #
 # Optional: CONTSUB=1 to image the pipeline continuum-subtracted MSs.
+# Optional line overrides (see image_joint.py): LINE_WIDTH, OUT_TAG, LINE_NSIGMA,
+# LINE_NITER, NOISETHRESHOLD, UVTAPER, MULTISCALE.  With OUT_TAG set the JvM
+# correction is applied to the tagged cube at the end.
 
 set -euo pipefail
 
@@ -33,7 +36,7 @@ MPICASA=/blue/adamginsburg/adamginsburg/casa/casa-6.6.6-17-pipeline-2025.1.0.35-
 # one MPI master plus (ntasks-1) tclean servers
 export NPROC=$((SLURM_NTASKS - 1))
 
-TAG="${BAND}_${IMTYPE}${SPW:+_spw$SPW}"
+TAG="${BAND}_${IMTYPE}${SPW:+_spw$SPW}${OUT_TAG:-}"
 STAMP=$(date +%Y-%m-%d_%H_%M_%S)
 LOGFILE="${LOGDIR}/casa_image_${TAG}_${STAMP}.log"
 
@@ -45,6 +48,14 @@ echo "casa log: ${LOGFILE}"
 ${MPICASA} -n ${SLURM_NTASKS} ${CASA} --nogui --nologger \
     --logfile "${LOGFILE}" \
     -c "${SCRIPT_DIR}/image_joint.py"
+
+if [ -n "${OUT_TAG:-}" ] && [ "${IMTYPE}" = "line" ]; then
+    SUB=""; [ "${CONTSUB:-0}" = "1" ] && SUB="_contsub"
+    BASENAME="${WORKROOT}/images/${BAND}/G0.025-0.073_${BAND}_joint_spw${SPW}${SUB}${OUT_TAG}"
+    JVM_BASENAMES="${BASENAME}" ${CASA} --nogui --nologger \
+        --logfile "${LOGDIR}/casa_jvm_${TAG}_${STAMP}.log" \
+        -c "${SCRIPT_DIR}/apply_jvm.py"
+fi
 
 date
 echo "imaging of ${TAG} finished"

@@ -77,7 +77,11 @@ D_MUBLO_KPC = 8.2
 # so 13CO follows the MUBLO profile there; at 80-120 km/s it rises to 0.74,
 # where ambient 13CO contributes.
 CO_WINDOW = (120.0, 200.0)
-C12_C13_RANGE = (4.0, 89.0)   # CNO-processed (CK Vul-like) to solar
+# Lower end: the 3 sigma lower limit from 13CO/12CO at r = 1-1.5" (isotopologue_matched_filter.py), which
+# excludes CNO-equilibrium values (CK Vul 3.8 +- 1.0); upper end: solar.  Inside ~1" 12CO is optically thick and
+# the ratio is unconstrained, so the limit applies to the outer gas.
+C12_C13_RANGE = (float(Table.read(os.path.join(config.WORKROOT, "isotopologues", "isotopologue_limits.ecsv")
+                                  ).meta["12C/13C_lower_3sigma"]), 89.0)
 
 # Flags: 'det' measurement, 'ul' upper limit, 'll' lower limit.
 # Values are log10(N Omega d^2 / [cm^-2 arcsec^2 kpc^2]).
@@ -320,7 +324,7 @@ def draw(ax, data, ref, ylim, objects, co=None):
                                                     foreground="w")])
             if obj != "MUBLO" or co is None:
                 continue
-            # 12C/13C = 4-89 where the MUBLO value depends on it
+            # 12C/13C range (C12_C13_RANGE) where the MUBLO value depends on it
             power = c13_power(sp) - (c13_power(ref) if ref else 0)
             if power:
                 f = (np.array(C12_C13_RANGE) / mol.C12_C13) ** power
@@ -373,8 +377,8 @@ def figure(data, co):
                   bbox_to_anchor=(0.5, 1.02), frameon=False)
 
     note = (r"$\dagger$ from H$^{13}$CO$^+$, HN$^{13}$C $\times$ $^{12}$C/$^{13}$C = 25.  "
-            r"Gray bars on MUBLO values: $^{12}$C/$^{13}$C = 4-89; tick on CO: optically thin $^{12}$CO floor.  "
-            "Shaded: hydrogen-bearing.\n"
+            + r"Gray bars on MUBLO values: $^{12}$C/$^{13}$C = %.0f-%.0f; tick on CO: optically thin $^{12}$CO floor.  " % C12_C13_RANGE
+            + "Shaded: hydrogen-bearing.\n"
             r"n/m, not measured: no AlOH line in the bands; AlO $N$=9-8 ($E_u$ = 83 K) "
             r"blends with SO 8$_8$-7$_7$; H$_2$S only at $E_u$ = 282 K.")
 

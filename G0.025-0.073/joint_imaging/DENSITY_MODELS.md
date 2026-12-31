@@ -1,3 +1,9 @@
+> **Superseded (2026-11-14).** The baseline below used the 0.25" matched continuum, a uniform dust temperature without the
+> T_d ~ 15 K prior, and CO populations with doubled collision rates (fixed since; CO 3-2 is saturated either way). The current
+> analysis (native-resolution dust fits, `shell_env` profile, centre comparison, asymmetry, 3D joint fits) is in
+> `reports/density_structure.html`; scripts: `native_dust_profiles.py`, `fit_density_models.py`, `run_line_models.py`,
+> `centre_comparison.py`, `dust_asymmetry.py`, `model3d.py`, `obs3d.py`, `fit3d.py`, `plot3d.py`, `build_reports.py`.
+
 # Radial density-structure models (density_models.py, run_density_models.py, plot_density_models.py)
 
 Spherical, radially expanding cloud; dust continuum (OH94 mrn6, gas:dust 100, 8.2 kpc) and CO / 13CO / SO line

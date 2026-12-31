@@ -2,7 +2,7 @@
 """
 Do the higher-excitation lines sit on the arc?
 
-The continuum resolves into a compact source at the catalogued position and an
+The continuum resolves into a compact source at the nominal position and an
 arc offset from it by 0.33" at PA ~60 deg.  In the matched-beam line maps the
 two highest-excitation transitions, CS 7-6 and SO 8(8)-7(7), appear displaced
 toward the arc while the low-excitation lines are centred on the compact source.
@@ -65,7 +65,7 @@ def main():
 
     # common footprint: where the reference line is detected
     foot = np.isfinite(rw)
-    print("Line centroids relative to the catalogued position, over the common")
+    print("Line centroids relative to the nominal position, over the common")
     print("footprint set by %s (%d pixels).  East and north positive.\n"
           % (REFERENCE, foot.sum()))
     print("%-11s %-20s %6s %8s %8s %8s %8s %7s"

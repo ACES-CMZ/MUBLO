@@ -56,6 +56,7 @@ import adopted_centre as ac  # noqa: E402
 import co_emission_common as cec  # noqa: E402
 import config  # noqa: E402
 import make_line_morphology_figure as lmf  # noqa: E402
+import figure_style as fs  # noqa: E402
 import make_morphology_figure as mmf  # noqa: E402
 import obs_summary as osm  # noqa: E402
 import hdr_colormap as hdr  # noqa: E402
@@ -71,7 +72,6 @@ SMOOTH = None if NATIVE else 0.12   # arcsec, circular FWHM of the displayed bea
 # channels whose centres lie inside (lo, hi), v - VSYS in km/s; the panels are labelled with the outer channel edges
 RANGES = [(-150, -100), (-92, -52), (-42, -1), (-1, 50), (50, 100), (100, 161), (161, 212)]
 FIGDIR = os.path.join(config.ROOT, "png_figures")
-HALO = [pe.withStroke(linewidth=1.5, foreground="k")]
 
 mmf.HALF = HALF
 mmf.SIZE = (2 * HALF + 0.2) * u.arcsec
@@ -169,6 +169,14 @@ def style(ax, first_col, bottom_row):
     ax.plot(ce, cn, "+", color="c", ms=6, mew=0.9, zorder=9, path_effects=[pe.withStroke(linewidth=1.8, foreground="k")])
 
 
+def in_corner(shape, e, w=0.25, h=0.25):
+    """Pixels of the top-left (north-east) corner of a panel, w x h arcsec."""
+    ny, nx = shape
+    x = e[0] + (np.arange(nx) + 0.5) * (e[1] - e[0]) / nx
+    y = e[2] + (np.arange(ny) + 0.5) * (e[3] - e[2]) / ny
+    return np.ix_((y < HALF) & (y > HALF - h), (x < HALF) & (x > HALF - w))
+
+
 def beam_patch(ax, bmaj, bmin, bpa):
     ax.add_patch(Ellipse((HALF - 0.15, -HALF + 0.15), bmin, bmaj, angle=bpa, fc="w", ec="k", lw=0.5, zorder=6))
 
@@ -204,14 +212,11 @@ def main():
             ax.imshow(csnr, origin="lower", cmap=cmap, norm=norm, extent=cext, interpolation="nearest")
             lab = "337 GHz continuum"
             beam_patch(ax, cbeam.major.to_value(u.arcsec), cbeam.minor.to_value(u.arcsec), cbeam.pa.to_value(u.deg))
-        ax.text(0.04, 0.96, lab, transform=ax.transAxes, ha="left", va="top", color="w", fontsize=lmf.FS_INFO,
-                path_effects=HALO, zorder=8)
+        right = kind == "map" and m["snr"][in_corner(m["snr"].shape, ext)].max() > 5      # emission under the left corner
+        fs.panel_text(ax, 0.97 if right else 0.04, 0.97, lab, lmf.FS_INFO, ha="right" if right else "left", va="top")
         if k == 0:
-            x1, y = -HALF + 0.18, -HALF + 0.17
-            ax.plot([x1 + 0.5, x1], [y, y], color="w", lw=1.6, solid_capstyle="butt", zorder=7,
-                    path_effects=[pe.withStroke(linewidth=2.6, foreground="k")])
-            ax.text(x1 + 0.25, y + 0.05, "%d au" % (0.5 * mmf.AU_PER_ARCSEC), ha="center", va="bottom", color="w",
-                    fontsize=lmf.FS_INFO, path_effects=HALO, zorder=8)
+            x1, y = -HALF + 0.30, -HALF + 0.12
+            fs.panel_scalebar(ax, x1, y, 0.5, "%d au" % (0.5 * mmf.AU_PER_ARCSEC), lmf.FS_INFO)
         style(ax, col == 0, row == nrow - 1)
 
     fig.text((left + ncol * pw / 2) / W, 0.05 / height, "$\\Delta\\alpha$ (arcsec)", ha="center", va="bottom",
@@ -225,6 +230,7 @@ def main():
     cb.set_label("S/N", fontsize=lmf.FS_AXIS)
     os.makedirs(FIGDIR, exist_ok=True)
     stem = "MUBLO_CO_velocity_ranges" + ("_native" if NATIVE else "") + ("_dirty" if DIRTY else "")
+    fs.finish_panel_text(fig)
     for e in ("png", "pdf"):
         fig.savefig(os.path.join(FIGDIR, "%s.%s" % (stem, e)), dpi=300)
     plt.close(fig)

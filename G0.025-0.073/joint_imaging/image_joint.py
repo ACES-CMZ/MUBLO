@@ -15,6 +15,20 @@ Environment:
                 *_targets_line.ms instead of *_targets.ms
     DATACOLUMN  override the automatic data/corrected choice
 
+Optional line-cube overrides (all unset -> behaviour is exactly the default):
+    LINE_WIDTH  native spw channels (0.977 MHz in B7) per output channel; the
+                default is bandcfg["line_width"].  When set, output channels
+                are bins whose edges coincide with native channel edges.
+    OUT_TAG     suffix appended to the imagename, e.g. _w12, so that existing
+                products are not overwritten
+    LINE_NSIGMA, LINE_NITER   override config.LINE_NSIGMA / LINE_NITER
+    NOISETHRESHOLD            override the auto-multithresh noisethreshold
+    UVTAPER     tclean uvtaper, e.g. 0.25arcsec
+    MULTISCALE  comma-separated scales in pixels, e.g. 0,8,24,72; selects
+                deconvolver='multiscale' instead of 'hogbom'
+    USERMASK    CASA mask image on the output grid; replaces auto-multithresh
+                (e.g. the broad mask from co_clean_fullmask_casa.py)
+
 Continuum images cover the full primary-beam field of view; line cubes are
 restricted to a 4.6 arcsec box centred on the MUBLO, which is what makes cubes
 at the TM1 cell size affordable.
@@ -95,7 +109,7 @@ def delivered_lsrk_range(member_key, spw):
     return min(f0, f1), max(f0, f1), abs(header["CDELT3"])
 
 
-def common_spectral_axis(band, vislist, spw, binning, margin=2):
+def common_spectral_axis(band, vislist, spw, binning, margin=2, centre_bins=False):
     """(start, width, nchan) covering only the frequencies both configurations saw.
 
     The two array configurations were executed months apart, so their spectral
@@ -107,6 +121,12 @@ def common_spectral_axis(band, vislist, spw, binning, margin=2):
 
     ``margin`` drops a couple of native channels at each end so that rounding
     against the delivered grids cannot readmit an edge channel.
+
+    ``start`` is the centre of the first output channel.  By default it is the
+    first native channel centre (historic behaviour, which for binning=2 leaves
+    the output grid half a native channel off the bin edges).  With
+    ``centre_bins=True`` the output channels are exact bins of ``binning`` native
+    channels, so no output channel extends past the common range.
     """
     lo, hi, dnu = -np.inf, np.inf, None
     for member_key in config.BANDS[band]["members"]:
@@ -132,6 +152,10 @@ def common_spectral_axis(band, vislist, spw, binning, margin=2):
     lo += margin * dnu
     hi -= margin * dnu
     width = dnu * binning
+    if centre_bins:
+        edge = lo - 0.5 * dnu
+        nchan = int(np.floor((hi + 0.5 * dnu - edge) / width))
+        return edge + 0.5 * width, width, nchan
     nchan = int(np.floor((hi - lo) / width))
     return lo, width, nchan
 
@@ -311,10 +335,31 @@ def main():
         tag = "spw%d" % spw
         if use_contsub:
             tag += "_contsub"
+        tag += os.environ.get("OUT_TAG", "")
         imagename = os.path.join(outdir, "G0.025-0.073_%s_joint_%s" % (band, tag))
 
-        start, width, nchan = common_spectral_axis(band, vislist, spw,
-                                                   bandcfg["line_width"])
+        line_width = os.environ.get("LINE_WIDTH")
+        start, width, nchan = common_spectral_axis(
+            band, vislist, spw,
+            int(line_width) if line_width else bandcfg["line_width"],
+            centre_bins=bool(line_width))
+        niter = int(os.environ.get("LINE_NITER", config.LINE_NITER))
+        nsigma = float(os.environ.get("LINE_NSIGMA", config.LINE_NSIGMA))
+        automask = dict(config.AUTOMASK)
+        if os.environ.get("NOISETHRESHOLD"):
+            automask["noisethreshold"] = float(os.environ["NOISETHRESHOLD"])
+        if os.environ.get("USERMASK"):
+            # a fixed clean mask (CASA image on the output grid) instead of auto-multithresh
+            automask = dict(usemask="user", mask=os.environ["USERMASK"])
+        extra = {}
+        if os.environ.get("UVTAPER"):
+            extra["uvtaper"] = [os.environ["UVTAPER"]]
+        deconvolver = "hogbom"
+        if os.environ.get("MULTISCALE"):
+            deconvolver = "multiscale"
+            extra["scales"] = [int(x) for x in os.environ["MULTISCALE"].split(",")]
+        print("   niter=%d nsigma=%.2f deconvolver=%s extra=%s noisethreshold=%s usermask=%s"
+              % (niter, nsigma, deconvolver, extra, automask.get("noisethreshold"), automask.get("mask")))
         print("   spw %d common LSRK range: %.5f - %.5f GHz, %d channels of %.4f MHz"
               % (spw, start / 1e9, (start + nchan * width) / 1e9, nchan, width / 1e6))
 
@@ -325,15 +370,15 @@ def main():
                start="%.6fHz" % start,
                width="%.6fHz" % width,
                nchan=nchan,
-               deconvolver="hogbom",
+               deconvolver=deconvolver,
                imsize=[bandcfg["line_imsize"]] * 2,
                restoringbeam="common",
-               niter=config.LINE_NITER,
-               nsigma=config.LINE_NSIGMA,
+               niter=niter,
+               nsigma=nsigma,
                threshold="0mJy",
                cyclefactor=1.5,
                perchanweightdensity=True,
-               **common)
+               **dict(common, **automask), **extra)
         export(imagename, mtmfs=False)
 
     print("=== done: %s" % imagename)

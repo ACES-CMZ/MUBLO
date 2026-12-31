@@ -17,6 +17,9 @@ Results (2026-11-13):
   a bright-star residual; o064 p=0.008; o116 p=0.07.
 - ACES 3 mm continuum (12m, 2.3" beam): MUBLO 2.2 mJy/beam (8 sigma); o064 1.8 sigma, o116 2.1 sigma, others <2.3 sigma;
   o086 and one o085 position are outside the ACES footprint.
+- ACES SO 3(2)-2(1) and CS 2-1 line mosaics (aces_blind_search.py, notes ACES_BLIND_SEARCH.md): no broad line at o064 or o116
+  (SO S/N +3.1 at -142 km/s and -1.3 in the sigma_v = 65 km/s template; a line of 0.11 x the MUBLO's amplitude would be 5x the
+  local filter noise); o086 is outside both mosaics.
 - Injection-recovery (MUBLO-shaped dips in 8 fields, 96 per depth): search recovers 3%/36%/77%/94% at central
   depth 0.15/0.25/0.40/0.60 x local bg; fraction also passing the cuts: 0/4/36/71%. At MUBLO's depth the cuts keep
   ~36%, so the 3 plausible analogs imply order ten similar-depth objects, with large uncertainty.

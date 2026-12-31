@@ -81,6 +81,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 import dust_beta_map as dbm  # noqa: E402
 import dust_surface_density as dsd  # noqa: E402
+import adopted_centre as ac  # noqa: E402
 import figure_style as fs  # noqa: E402
 import make_matched_cubes as mmc  # noqa: E402
 
@@ -118,8 +119,14 @@ T_HOT = (1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 10000.0)
 SIGMA = const.sigma_sb.cgs.value
 
 
-def jwst_photometry(key, ap_radius=None, r_in=0.5, r_out=0.9, box=20.0):
-    """Aperture photometry of the compact source nearest the ALMA position.
+def jwst_photometry(key, ap_radius=None, r_in=0.5, r_out=0.9, box=20.0,
+                    position=None):
+    """Aperture photometry of the compact source at (or nearest) the ALMA position.
+
+    With ``position`` the aperture is forced there.  Without it the nearest
+    DAOStarFinder detection is used, which in this crowded field is a bright
+    star ~1" away, not the faint compact source (about 5 sigma against the
+    box-wide scatter, below the detection threshold).
 
     Returns the flux in Jy, its uncertainty, the centroid, and the curve of
     growth, all background-subtracted against a local annulus.
@@ -141,9 +148,15 @@ def jwst_photometry(key, ap_radius=None, r_in=0.5, r_out=0.9, box=20.0):
     if tbl is None or len(tbl) == 0:
         return None
     sky = w.pixel_to_world(tbl["xcentroid"], tbl["ycentroid"])
-    sep = COORD.separation(sky).arcsec
-    k = int(np.argmin(sep))
-    xy = (float(tbl["xcentroid"][k]), float(tbl["ycentroid"][k]))
+    if position is None:
+        sep = COORD.separation(sky).arcsec
+        k = int(np.argmin(sep))
+        xy = (float(tbl["xcentroid"][k]), float(tbl["ycentroid"][k]))
+    else:
+        xy = tuple(float(v) for v in w.world_to_pixel(position))
+        sky = position.reshape(1) if position.isscalar else position
+        sep = np.array([COORD.separation(position).arcsec])
+        k = 0
 
     ann = CircularAnnulus(xy, r_in=r_in / pix, r_out=r_out / pix)
     mask = ann.to_mask(method="center").to_image(d.shape).astype(bool)
@@ -390,15 +403,18 @@ def main():
                     help="F212N aperture radius, arcsec.  Larger than the "
                          "0.07\" PSF because F212N and F480M are registered "
                          "independently and sit ~0.05-0.13\" apart")
-    ap.add_argument("--at-alma", action="store_true",
-                    help="centre the millimetre aperture on the ALMA position "
-                         "rather than on the F480M centroid")
+    ap.add_argument("--nearest-detection", action="store_true",
+                    help="use the nearest 5-sigma DAOStarFinder source instead "
+                         "of forcing the F480M and millimetre apertures on the "
+                         "adopted compact-source position (this picks a bright "
+                         "star ~1\" away)")
     args = ap.parse_args()
 
     os.makedirs(FIGDIR, exist_ok=True)
 
     print("=== F480M photometry")
-    phot = jwst_photometry("F480M")
+    phot = jwst_photometry("F480M", position=None if args.nearest_detection
+                           else ac.CENTRE)
     if phot is None:
         raise SystemExit("no F480M source found near the MUBLO")
     corr = phot["apcor"]
@@ -438,7 +454,7 @@ def main():
     freqs, cube, rms, hdr = dbm.load_bands()
     ny, nx = cube.shape[1:]
     centre = (nx / 2 - 0.5, ny / 2 - 0.5)
-    if not args.at_alma:
+    if True:
         w = WCS(hdr).celestial
         centre = tuple(float(v) for v in w.world_to_pixel(phot["sky"]))
         print("   aperture centred on the F480M source (%.2f, %.2f px)"

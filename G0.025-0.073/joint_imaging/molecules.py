@@ -41,20 +41,21 @@ PARTITION = {
 
 # Every transition used, with the cube that covers it.
 # (key, species, frequency GHz, E_u K, log10 A, g_u, transition, role)
+# SO transitions are N(J), i.e. N_J; Splatalogue lists them as J(N) (see so_labels.py).
 LINES = [
     # --- detected, and the basis of the excitation analysis ---
     ("CS21",    "CS",   97.980950,   7.05, -4.772,  5, "2-1",                 "fit"),
     ("CS76",    "CS",  342.883000,  65.83, -3.074, 15, "7-6",                 "fit"),
     ("CS1312",  "CS",  636.532460, 213.89, -2.255, 27, "13-12",               "limit"),
     ("SO2211",  "SO",   86.093950,  19.31, -5.271,  5, "2(2)-1(1)",           "fit"),
-    ("SO32",    "SO",   99.299870,   9.23, -4.940,  7, "3(2)-2(1)",           "fit"),
+    ("SO32",    "SO",   99.299870,   9.23, -4.940,  7, "2(3)-1(2)",           "fit"),
     ("SO8877",  "SO",  344.310612,  87.48, -3.277, 17, "8(8)-7(7)",           "fit"),
     # The 97.70 GHz feature was initially assigned to SO2 7(3,5)-8(2,6).  It is
-    # 34SO 3(2)-2(1) at 97.715317 GHz, 39.8 km/s away: the fitted centroid sits
+    # 34SO 2(3)-1(2) at 97.715317 GHz, 39.8 km/s away: the fitted centroid sits
     # 32.5 km/s blueward of systemic (34SO would appear at -39.8), and the
     # observed W(97.70)/W(332.51) = 4.0 exceeds the largest ratio SO2 can
     # produce in LTE at any temperature (0.10) by a factor of 40.
-    ("S34O32",  "34SO", 97.715317,   9.09, -4.961,  7, "3(2)-2(1)",           "fit"),
+    ("S34O32",  "34SO", 97.715317,   9.09, -4.961,  7, "2(3)-1(2)",           "fit"),
     ("SO2_431", "SO2", 332.505242,  31.29, -3.483,  9, "4(3,1)-3(2,2)",       "fit"),
     ("SO2_13212", "SO2", 345.338538, 92.98, -3.623, 27, "13(2,12)-12(1,11)",  "fit"),
 

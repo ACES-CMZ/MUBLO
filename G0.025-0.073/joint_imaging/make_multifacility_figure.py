@@ -3,7 +3,7 @@
 The MUBLO with ALMA, JWST and Roman side by side, at print size (AASTeX figure*, 7.1 in).
 
 Top row, ALMA emission: the Band 3, 7 and 9 continuum (native joint resolution, images before the JvM correction,
-in units of their own off-source scatter, as in make_morphology_figure.publication_figure) and the SO 3(2)-2(1)
+in units of their own off-source scatter, as in make_morphology_figure.publication_figure) and the SO 2(3)-1(2)
 matched-filter integrated intensity (0.25" beam, in units of its off-source scatter; matched_filter_mom0.py).
 Bottom row, infrared absorption: JWST NIRCam F480M and F212N (program 10678 survey mosaics, as read by
 roman_extinction.load) and Roman WFI
@@ -43,6 +43,7 @@ import adopted_centre as ac  # noqa: E402
 import config  # noqa: E402
 import hdr_colormap as hdr  # noqa: E402
 import make_line_morphology_figure as lmf  # noqa: E402
+import figure_style as fs  # noqa: E402
 import make_morphology_figure as mmf  # noqa: E402
 from roman_extinction import load as load_ir, measure_fwhm  # noqa: E402
 
@@ -56,7 +57,6 @@ ALMA = [("ALMA 92.7 GHz", "B3"), ("ALMA 337 GHz", "B7"), ("ALMA 641 GHz", "B9")]
 IR = [("JWST F480M", "JWST F480M", 4.83), ("JWST F212N", "JWST F212N", 2.12),
       ("Roman F213", "F213", 2.13), ("Roman F146", "F146", 1.46)]
 FIGDIR = os.path.join(config.ROOT, "png_figures")
-HALO = [pe.withStroke(linewidth=1.5, foreground="k")]
 
 # the continuum and line helpers read these module globals for their cutout size and axis limits
 mmf.HALF = HALF
@@ -106,8 +106,7 @@ def ir_panel(ax, label, band, lam, grid, b7):
     im = ax.imshow(x, origin="lower", cmap="gray", norm=norm, extent=ext, interpolation="nearest")
     snr7, ext7 = b7
     ax.contour(snr7, levels=B7_LEVELS, colors=CYAN, linewidths=0.6, origin="lower", extent=ext7, alpha=0.9)
-    ax.text(0.04, 0.96, "%s\n%.2f $\\mu$m" % (label, lam), transform=ax.transAxes, ha="left", va="top", color="w",
-            fontsize=lmf.FS_NAME, linespacing=1.1, path_effects=HALO, zorder=8)
+    fs.panel_text(ax, 0.04, 0.97, "%s\n%.2f $\\mu$m" % (label, lam), lmf.FS_NAME, ha="left", va="top")
     ax.add_patch(Circle((HALF - 0.2, -HALF + 0.2), fwhm / 2.0, fc="w", ec="k", lw=0.5, zorder=6))
     return im, dict(fwhm=float(fwhm), bg=float(bg), pix=float(pix))
 
@@ -116,8 +115,7 @@ def line_panel(ax, key, info):
     data, ext, _ = lmf.load(key)
     sig = info[key]["sigma_off"]
     im = ax.imshow(data / sig, origin="lower", cmap="gray", extent=ext, interpolation="nearest")   # HDR set in main
-    ax.text(0.04, 0.96, "ALMA SO $3_2$$-$$2_1$", transform=ax.transAxes, ha="left", va="top", color="w",
-            fontsize=lmf.FS_NAME, path_effects=HALO, zorder=8)
+    fs.panel_text(ax, 0.04, 0.97, "ALMA " + lmf.LABEL["SO32"], lmf.FS_NAME, ha="left", va="top")
     ax.add_patch(Circle((HALF - 0.2, -HALF + 0.2), 0.125, fc="w", ec="k", lw=0.5, zorder=6))
     return im, float(np.nanmax(data / sig))
 
@@ -125,16 +123,12 @@ def line_panel(ax, key, info):
 def alma_panel(ax, label, band, scalebar=False):
     snr, ext, sig, beam = mmf.continuum_snr(band)
     im = ax.imshow(snr, origin="lower", cmap="gray", extent=ext, interpolation="nearest")   # HDR set in main
-    ax.text(0.04, 0.96, label, transform=ax.transAxes, ha="left", va="top", color="w", fontsize=lmf.FS_NAME,
-            path_effects=HALO, zorder=8)
+    fs.panel_text(ax, 0.04, 0.97, label, lmf.FS_NAME, ha="left", va="top")
     ax.add_patch(Ellipse((HALF - 0.2, -HALF + 0.2), beam.minor.to_value(u.arcsec), beam.major.to_value(u.arcsec),
                          angle=beam.pa.to_value(u.deg), fc="w", ec="k", lw=0.5, zorder=6))
     if scalebar:
-        x1, y = -HALF + 0.30, -HALF + 0.22
-        ax.plot([x1 + 0.5, x1], [y, y], color="w", lw=1.6, solid_capstyle="butt", zorder=7,
-                path_effects=[pe.withStroke(linewidth=2.6, foreground="k")])
-        ax.text(x1 + 0.25, y + 0.05, "%d au" % (0.5 * mmf.AU_PER_ARCSEC), ha="center", va="bottom", color="w",
-                fontsize=lmf.FS_INFO, path_effects=HALO, zorder=8)
+        x1, y = -HALF + 0.42, -HALF + 0.20
+        fs.panel_scalebar(ax, x1, y, 0.5, "%d au" % (0.5 * mmf.AU_PER_ARCSEC), lmf.FS_INFO)
     return im, (snr, ext), dict(sigma_uJy=float(sig * 1e6), peak=float(np.nanmax(snr)),
                                 beam=[beam.major.to_value(u.arcsec), beam.minor.to_value(u.arcsec)])
 
@@ -232,6 +226,7 @@ def main():
         cb.ax.tick_params(labelsize=lmf.FS_TICK)
         cb.set_label(lab, fontsize=lmf.FS_AXIS)
     os.makedirs(FIGDIR, exist_ok=True)
+    fs.finish_panel_text(fig)
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(FIGDIR, "MUBLO_alma_jwst_roman.%s" % ext), dpi=300, bbox_inches=None)
     plt.close(fig)

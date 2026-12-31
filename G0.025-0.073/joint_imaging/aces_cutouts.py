@@ -49,6 +49,7 @@ LINES = [
     ("CS21",   "CS 2-1",        "CS21_CubeMosaic.fits"),
     ("SiO21",  "SiO 2-1",       "SiO21_CubeMosaic.fits"),
     ("HCOP",   "HCO+ 1-0",      "HCOP_CubeMosaic.fits"),
+    ("H13COp", "H13CO+ 1-0",    "H13COp_CubeMosaic.fits"),
     ("H13CN",  "H13CN 1-0",     "H13CN_CubeMosaic.fits"),
     ("HN13C",  "HN13C 1-0",     "HN13C_CubeMosaic.fits"),
     ("HC3N",   "HC3N 11-10",    "HC3N_CubeMosaic.fits"),
@@ -149,13 +150,13 @@ def cutout(key, label, filename, field=FIELD):
 
 
 def main():
+    global VWIN
     ap = argparse.ArgumentParser()
     ap.add_argument("--line", default=None)
     ap.add_argument("--field", type=float, default=FIELD)
     ap.add_argument("--vwin", type=float, default=VWIN,
                     help="half-width of the integration window, km/s")
     args = ap.parse_args()
-    global VWIN
     VWIN = args.vwin
 
     print("ACES 12m+7m+TP cutouts, %.0f arcsec field, |v-%.0f| < %.0f km/s"

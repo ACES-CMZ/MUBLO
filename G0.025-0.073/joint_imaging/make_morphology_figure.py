@@ -41,7 +41,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import AsinhNorm  # noqa: E402
 from matplotlib.patches import Ellipse  # noqa: E402
-import matplotlib.patheffects as pe  # noqa: E402
 from matplotlib.ticker import MultipleLocator  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -65,9 +64,9 @@ CONT = [
     ("Band 7, 337 GHz (joint)", mmc.CONTINUUM["B7"]["path"]),
     ("Band 9, 641 GHz (joint)", mmc.CONTINUUM["B9"]["path"]),
 ]
-LINEPANELS = [("SO32", "SO 3(2)-2(1), $E_u$=9 K"),
+LINEPANELS = [("SO32", "SO 2$_3$-1$_2$, $E_u$=9 K"),
               ("SO2_431", "SO$_2$ 4(3,1)-3(2,2), $E_u$=31 K"),
-              ("SO8877", "SO 8(8)-7(7), $E_u$=87 K")]
+              ("SO8877", "SO 8$_8$-7$_7$, $E_u$=87 K")]
 
 
 def beam_patch(ax, beam, colour="w"):
@@ -220,22 +219,16 @@ def continuum_panel(ax, label, band, scalebar=False):
     # placeholder scale; publication_figure gives the row one HDR scale (hdr_colormap.apply)
     im = ax.imshow(snr, origin="lower", cmap="gray", extent=ext, interpolation="nearest")
     style_axes(ax)
-    halo = [pe.withStroke(linewidth=1.5, foreground="k")]
-    ax.text(0.04, 0.96, label, transform=ax.transAxes, ha="left", va="top", color="w", fontsize=lmf.FS_NAME,
-            path_effects=halo, zorder=8)
+    fs.panel_text(ax, 0.04, 0.97, label, lmf.FS_NAME, ha="left", va="top")
     sig_uj = sig * 1e6
-    ax.text(0.96, 0.04, "$\\sigma$ = %s $\\mu$Jy beam$^{-1}$" % (("%.1f" if sig_uj < 10 else "%.0f") % sig_uj),
-            transform=ax.transAxes, ha="right", va="bottom", color="w", fontsize=lmf.FS_INFO, path_effects=halo,
-            zorder=8)
+    fs.panel_text(ax, 0.97, 0.03, "$\\sigma$ = %s $\\mu$Jy beam$^{-1}$" % (("%.1f" if sig_uj < 10 else "%.0f") % sig_uj),
+                  lmf.FS_INFO, ha="right", va="bottom")
     ax.add_patch(Ellipse((HALF - 0.2, -HALF + 0.2), beam.minor.to_value(u.arcsec), beam.major.to_value(u.arcsec),
                          angle=beam.pa.to_value(u.deg), fc="w", ec="k", lw=0.5, zorder=6))
     if scalebar:
         # top-right corner; RA offsets increase to the left
-        x1, y = -HALF + 0.1, HALF - 0.3
-        ax.plot([x1 + 0.5, x1], [y, y], color="w", lw=1.6, solid_capstyle="butt", zorder=7,
-                path_effects=[pe.withStroke(linewidth=2.6, foreground="k")])
-        ax.text(x1 + 0.25, y - 0.04, "%d au" % (0.5 * AU_PER_ARCSEC), ha="center", va="top", color="w",
-                fontsize=lmf.FS_INFO, path_effects=halo, zorder=8)
+        x1, y = -HALF + 0.12, HALF - 0.3
+        fs.panel_scalebar(ax, x1, y, 0.5, "%d au" % (0.5 * AU_PER_ARCSEC), lmf.FS_INFO, below=True, gap=0.04)
     return im, sig, beam
 
 
@@ -277,6 +270,7 @@ def publication_figure():
         cb = fig.colorbar(ims[-1], cax=cax)
         hdr.set_ticks(cb, norm, fontsize=lmf.FS_TICK)
         cb.set_label(lab, fontsize=lmf.FS_AXIS)
+    fs.finish_panel_text(fig)
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(FIGDIR, "MUBLO_morphology_mf.%s" % ext), dpi=300, bbox_inches=None)
     plt.close(fig)

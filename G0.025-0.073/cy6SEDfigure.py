@@ -268,12 +268,12 @@ for wl, jy, pix, tag in spitzer_bkg:
 if spitzer_bkg:
     # below the ISO label, pointing down and right at the nearest Spitzer
     # point: above it, the arrow had to cross the ISO text to reach the data
-    ax.annotate('Spitzer bg', xy=(spitzer_bkg[2][0], spitzer_bkg[2][1]),
+    ax.annotate('Spitzer bg', xy=(spitzer_bkg[3][0], spitzer_bkg[3][1]),
                 xytext=(2.8, 1.2e-2), color=SPITZER_COLOUR, ha='center',
                 va='center', fontsize=12, weight='bold',
                 arrowprops=dict(arrowstyle='->', edgecolor=SPITZER_COLOUR,
                                 facecolor=SPITZER_COLOUR, shrinkB=7,
-                                connectionstyle='arc3,rad=0.1'))
+                                connectionstyle='arc3,rad=-0.25'))
 
 #ax.indicate_inset_zoom(axins, edgecolor="black", )
 def mark_inset_behind(parent, inset, loc1, loc2, **kwargs):
@@ -567,7 +567,7 @@ mirit.set_bbox(dict(facecolor='white', alpha=0.75, edgecolor='none'))
 #pl.text(300, 50, 'Herschel', color='k', ha='center')
 #pl.text(25, 2, 'Spitzer', color='k', ha='center')
 
-pl.text(1.5e3, 0.05, 'SMA', color='r', ha='center')
+pl.text(1.5e3, 0.085, 'SMA', color='r', ha='center')
 
 # MIRI MRS: one curve per sub-band, drawn in a single color
 mrs_color = 'indigo'
@@ -604,7 +604,7 @@ pl.annotate('JWST MRS\n(proposed)', xy=(10, 1), xytext=(5, 10),
 # drop is steep enough that the crossing of the ISO spectrum reads clearly
 # _mrs_head = _mrs_point('CH3 MEDIUM', 15.0)
 # ch3 medium cuts through IRS, that was wrong.
-_mrs_head = _mrs_point('CH4 SHORT', 15.0)
+_mrs_head = _mrs_point('CH4 MEDIUM', 20.0)
 pl.annotate('', xy=(_mrs_head[0], _mrs_head[1] * 1.45), xytext=(8.0, 1.6),
             arrowprops=dict(facecolor=mrs_color,
                             connectionstyle="arc3,rad=-0.18",
